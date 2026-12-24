@@ -1,2 +1,0 @@
-tests/ directory exists: true
-tests/test_browser.py file exists: true
