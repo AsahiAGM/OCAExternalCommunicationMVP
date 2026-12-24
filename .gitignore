@@ -24,3 +24,8 @@ venv/
 */data/session_states/
 */data/validation_reports/
 */data/privacy_reports/
+
+# profiles
+*/profiles/
+*/.browser_profile/
+.browser_profile/
