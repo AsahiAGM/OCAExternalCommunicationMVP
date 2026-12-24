@@ -1,186 +1,183 @@
 """
 OCA External Communication MVP - ブラウザ操作クラス。
 
-Playwright 同期 API を使用して Chromium を起動・制御し、
+Playwright Sync API を使用して Chromium を起動・制御し、
 指定された URL へアクセスするための最小限の実装です。
 """
 
-from playwright.sync_api import sync_playwright, BrowserType
+from playwright.sync_api import sync_playwright
 
 
 class BrowserOperator:
     """
-    Playwright を使用したブラウザ操作クラス。
+    Playwright Sync API を使用したブラウザ操作クラス。
 
-    同期 API を使用し、Chromium ブラウザを起動・制御します。
-    ヘッドレスモードでの動作もサポートしています。
+    BrowserOperator は以下のリソースを管理する。
 
-    Attributes:
-        headless (bool): ブラウザをヘッドレスモードで起動するかどうか（デフォルト True）
-        sync_api: Playwright 同期 API インスタンス
-        browser_type: Chromium ブラウザタイプインスタンス
-        context: BrowserContext インスタンス
-        page: Page インスタンス
+    - Playwright
+    - Browser
+    - BrowserContext
+    - Page
+
+    リソースの解放は close() またはコンテキストマネージャーで行う。
     """
 
-    def __init__(self, headless=True):
+    def __init__(self, headless: bool = True):
         """
-        クラスの初期化。
+        BrowserOperator を初期化する。
+
+        この段階では Playwright や Chromium を起動しない。
 
         Args:
-            headless (bool): ヘッドレスモードでの起動かどうか（デフォルト True）
+            headless: Chromium をヘッドレスモードで起動するかどうか。
         """
         self.headless = headless
-        self.sync_api = None
-        self.browser_type = BrowserType('chromium')
 
-    def _ensure_browser(self) -> bool:
+        self.sync_api = None
+        self.browser = None
+        self.context = None
+        self.page = None
+
+    def init(self) -> "BrowserOperator":
         """
-        ブラウザ、コンテキスト、ページを作成する。
+        Playwright、Chromium、BrowserContext、Page を初期化する。
+
+        すでに正常に初期化されている場合は、再初期化せず self を返す。
 
         Returns:
-            bool: 成功したかどうか
+            BrowserOperator: 自身のインスタンス。
 
         Raises:
-            RuntimeError: ブラウザ作成に失敗した場合
+            RuntimeError: 初期化に失敗した場合。
         """
-        if self.sync_api is None:
+        if (
+            self.sync_api is not None
+            and self.browser is not None
+            and self.context is not None
+            and self.page is not None
+        ):
+            return self
+
+        try:
             self.sync_api = sync_playwright().start()
 
-        if self.browser_type is None:
-            raise RuntimeError("BrowserType の初期化に失敗しました。")
-
-        # Chromium を起動する
-        try:
-            self.browser = self.browser_type.launch(
-                headless=self.headless,
-                args=[
-                    '--no-sandbox',
-                    '--disable-dev-shm-usage',
-                ]
+            self.browser = self.sync_api.chromium.launch(
+                headless=self.headless
             )
-        except Exception as e:
-            raise RuntimeError(f"ブラウザ起動に失敗しました: {e}")
 
-        # BrowserContext を作成する
-        try:
             self.context = self.browser.new_context()
-        except Exception as e:
-            # ブラウザを一度閉じる
-            if hasattr(self, 'browser') and self.browser:
-                try:
-                    self.browser.close()
-                except:
-                    pass
-            raise RuntimeError(f"BrowserContext の作成に失敗しました: {e}")
 
-        # Page を作成する（個人用コンテキストで）
-        try:
             self.page = self.context.new_page()
-        except Exception as e:
-            raise RuntimeError(f"Page の作成に失敗しました: {e}")
 
-        return True
+            return self
 
-    def init(self) -> 'BrowserOperator':
-        """
-        Playwright と Chromium ブラウザを初期化する。
+        except Exception as exc:
+            self._release_resources(suppress_errors=True)
 
-        Returns:
-            BrowserOperator: self を返す（チェーン式呼び出しのため）
+            raise RuntimeError(
+                f"ブラウザの初期化に失敗しました: {exc}"
+            ) from exc
 
-        Raises:
-            RuntimeError: 初期化に失敗した場合
-        """
-        if self.sync_api is None:
-            return self._ensure_browser()
-
-        # sync_api が既に起動中なら、ブラウザが未作成の場合のみ再初期化
-        if hasattr(self, 'browser') and not self.browser:
-            return self._ensure_browser()
-
-        return self
-
-    def goto(self, url: str) -> 'BrowserOperator':
+    def goto(self, url: str) -> "BrowserOperator":
         """
         指定された URL へアクセスする。
 
         Args:
-            url (str): 訪問先の URL
+            url: アクセス先 URL。
 
         Returns:
-            BrowserOperator: self を返す（チェーン式呼び出しのため）
+            BrowserOperator: 自身のインスタンス。
 
         Raises:
-            RuntimeError: ブラウザが初期化されていない場合、URL アクセスに失敗した場合
-            ValueError: URL が無効な場合
-
-        Examples:
-            >>> from oca_external_communication import BrowserOperator
-            >>> with BrowserOperator() as op:
-            ...     op.goto("https://example.com")
-            ...     # ページ操作
-            ...
+            ValueError: URL が文字列でない、または空の場合。
+            RuntimeError: ブラウザ未初期化、またはアクセスに失敗した場合。
         """
-        if not hasattr(self, 'browser') or not self.browser:
-            raise RuntimeError("ブラウザが初期化されていません。init() を呼び出してください。")
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError("URL は空でない文字列で指定してください。")
+
+        if self.page is None:
+            raise RuntimeError(
+                "ブラウザが初期化されていません。init() を呼び出してください。"
+            )
 
         try:
             self.page.goto(url)
             return self
-        except Exception as e:
-            raise RuntimeError(f"URL アクセスに失敗しました: {e}")
 
-    def close(self) -> None:
+        except Exception as exc:
+            raise RuntimeError(
+                f"URL へのアクセスに失敗しました: {exc}"
+            ) from exc
+
+    def _release_resources(self, suppress_errors: bool) -> None:
         """
-        すべてのリソースを解放する。
+        確保済みリソースを逆順に解放する内部メソッド。
 
-        ブラウザ、Playwright を適切に終了します。
+        途中の解放処理が失敗しても、残りのリソース解放を試みる。
+
+        Args:
+            suppress_errors:
+                True の場合、解放時の例外を外部へ送出しない。
+                初期化失敗時の元の例外を保持するために使用する。
         """
-        if hasattr(self, 'browser') and self.browser:
-            try:
-                self.browser.close()
-            except Exception:
-                pass
+        errors = []
 
-        if hasattr(self, 'sync_api') and self.sync_api:
-            try:
-                self.sync_api.stop()
-            except Exception:
-                pass
+        resources = [
+            (self.context, "close"),
+            (self.browser, "close"),
+            (self.sync_api, "stop"),
+        ]
 
-        # リセット
+        for resource, method_name in resources:
+            if resource is None:
+                continue
+
+            try:
+                getattr(resource, method_name)()
+            except Exception as exc:
+                errors.append(exc)
+
+        self.page = None
+        self.context = None
         self.browser = None
         self.sync_api = None
 
-    def __del__(self) -> None:
-        """
-        デストラクタ。終了時のクリーンアップを行う。
+        if errors and not suppress_errors:
+            raise errors[0]
 
-        close() メソッドを呼び出してリソースを解放します。
+    def close(self) -> None:
         """
-        try:
-            if hasattr(self, 'close') and callable(getattr(self, 'close')):
-                self.close()
-        except Exception:
-            pass
+        BrowserContext、Browser、Playwright を終了する。
 
-    def __enter__(self) -> 'BrowserOperator':
+        すでに終了している場合も安全に呼び出せる。
+
+        あるリソースの終了に失敗しても、残りのリソースの終了を試みる。
         """
-        コンテキストマネージャーの __enter__ 実装。
+        self._release_resources(suppress_errors=False)
 
-        Returns:
-            BrowserOperator: self を返す
+    def __enter__(self) -> "BrowserOperator":
+        """
+        with 文に入る際にブラウザを初期化する。
         """
         return self.init()
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
         """
-        コンテキストマネージャーの __exit__ 実装。
+        with 文を抜ける際にリソースを解放する。
 
-        リソースを解放し、exc_info があればエラーを伝播させる。
+        通常終了時:
+            close() を実行する。
+
+        with 文の内部で例外が発生した場合:
+            リソース解放を試み、元の例外を伝播させる。
+            リソース解放時の例外によって元の例外を隠さない。
+
+        Returns:
+            False: with 文内部の例外を抑制しない。
         """
-        if exc_type is not None:
-            # エラーが発生している場合は例外を再送出
-            raise exc_val
-        self.close()
+        if exc_type is None:
+            self.close()
+        else:
+            self._release_resources(suppress_errors=True)
+
+        return False
