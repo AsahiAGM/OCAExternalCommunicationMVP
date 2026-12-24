@@ -163,6 +163,7 @@ class TestBrowserSessionManager(unittest.TestCase):
         session = self.create_session()
         events = []
 
+        self.context.pages = []
         self.context.new_page.side_effect = ValueError("page failed")
         self.context.close.side_effect = lambda: events.append("context.close")
         self.playwright.stop.side_effect = lambda: events.append("playwright.stop")
