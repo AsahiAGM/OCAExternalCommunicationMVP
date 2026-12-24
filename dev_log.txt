@@ -5,41 +5,52 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T09:38:55.2234315Z",
+  "created_at": "2026-12-24T10:11:14.9725862Z",
   "message": {
     "role": "assistant",
-    "content": "## Day5：ExternalAICommunication 統合クラスの実装\n\n### 実装内容\n\n以下の3つのファイルを新規作成・更新しました。",
-    "thinking": "ユーザーは「Day5：ExternalAICommunication 統合クラスの実装」というタスクを依頼しています。\n指定された3つのファイルを新規作成・変更する必要があります。\n\n1. `src/oca_external_communication/communication.py` - 新規作成\n2. `tests/test_communication.py` - 新規作成\n3. `src/oca_external_communication/__init__.py` - 更新（既存の公開クラスを維持）\n\n指定されたコードをそのまま実装する必要があります。\n\nまず、各ファイルの実装を確認します：\n\n1. communication.py のコードは提供されています\n2. test_communication.py のコードも提供されています\n3. __init__.py も完全に書き換える必要があります\n\nただし、__init__.py について注意が必要です。既存の公開クラスを維持しつつ ExternalAICommunication を追加する必要があります。ユーザーは「ファイル全体を以下の内容にすること」と指示していますが、既存の内容が分からないので、指定されたコードに書き換えます。\n\nただし、指定された __init__.py の内容には外部依存関係がないようなので問題なさそうです。\n\nGit操作を実行しない、Pythonのテストを実行しないという制約もあるので、作成・変更した後にコミットなどはしません。\n\n完了報告では：\n1. 作成・変更したファイル\n2. 各ファイルの実装結果\n3. 実行すべきテストコマンド\n\nを報告することになっています。\n\nまずファイルを新規作成します。",
+    "content": "",
+    "thinking": "ユーザーは4つのファイルの作成・変更を求めています：\n\n1. `src/oca_external_communication/adapters.py` - 新規作成\n2. `src/oca_external_communication/sender.py` - 全文置換\n3. `tests/test_adapters.py` - 新規作成\n4. `tests/test_playwright_sender.py` - 新規作成\n\nただし、以下に注意が必要です：\n- Git操作を実行しない\n- Pythonのテストを実行しない\n- 指定したファイル以外は変更しない\n\nまず、各ファイルを順に作成・置換します。\n\n1. adapters.py を新規作成\n2. sender.py を全文置換（まずは現在の内容\u8fdb行って置換）\n3. test_adapters.py を新規作成\n4. test_playwright_sender.py を新規作成\n\nファイルパスは workspace root 相対なので、そのまま使えます。\n\nでは、各ファイルを操作します。",
     "tool_calls": [
       {
-        "id": "call_hmusipuw",
+        "id": "call_c60o4ukq",
         "function": {
           "index": 0,
           "name": "create_file",
           "arguments": {
-            "file_path": "src/oca_external_communication/communication.py",
-            "content": "\"\"\"外部AI通信機能の統合インターフェース。\"\"\"\n\nfrom .response import ManualResponseInput\nfrom .sender import ChatGPTSender\nfrom .session import BrowserSessionManager\n\n\nclass ExternalAICommunication:\n    \"\"\"外部AIへの送信と手動回答入力を統合する。\"\"\"\n\n    def __init__(self, session=None):\n        self._session = (\n            session\n            if session is not None\n            else BrowserSessionManager()\n        )\n\n        self._sender = ChatGPTSender(self._session)\n        self._response_input = ManualResponseInput()\n\n    def start(self):\n        \"\"\"ブラウザセッションを開始する。\"\"\"\n        self._session.start()\n        return self\n\n    def send_prompt(self, prompt):\n        \"\"\"外部AIへプロンプトを送信する。\"\"\"\n        return self._sender.send_prompt(prompt)\n\n    def read_response(self, response_file_path):\n        \"\"\"人間が保存した回答ファイルを読み込む。\"\"\"\n        return self._response_input.read_response(\n            response_file_path\n        )\n\n    def close(self):\n        \"\"\"ブラウザセッションを終了する。\"\"\"\n        self._session.close()\n\n    def __enter__(self):\n        \"\"\"Context Manager開始処理。\"\"\"\n        return self.start()\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        \"\"\"Context Manager終了処理。\"\"\"\n        return self._session.__exit__(\n            exc_type,\n            exc_val,\n            exc_tb,\n        )\n\n\n__all__ = [\"ExternalAICommunication\"]\n"
+            "file_path": "src/oca_external_communication/adapters.py",
+            "content": "\"\"\"外部AIサービス固有の設定を定義するAdapter。\"\"\"\n\nfrom abc import ABC, abstractmethod\nfrom urllib.parse import urlparse\n\n\nclass AIServiceAdapter(ABC):\n    \"\"\"外部AIサービス固有の情報を提供する共通インターフェース。\"\"\"\n\n    @property\n    @abstractmethod\n    def url(self):\n        \"\"\"対象AIサービスのURL。\"\"\"\n        raise NotImplementedError\n\n    @property\n    @abstractmethod\n    def composer_selector(self):\n        \"\"\"プロンプト入力欄のSelector。\"\"\"\n        raise NotImplementedError\n\n    @property\n    @abstractmethod\n    def send_button_selector(self):\n        \"\"\"送信ボタンのSelector。\"\"\"\n        raise NotImplementedError\n\n    @property\n    @abstractmethod\n    def send_accepted_script(self):\n        \"\"\"送信受付を確認するJavaScript。\"\"\"\n        raise NotImplementedError\n\n    @abstractmethod\n    def is_target_url(self, url):\n        \"\"\"指定URLが対象サービスのURLか判定する。\"\"\"\n        raise NotImplementedError\n\n\nclass ChatGPTAdapter(AIServiceAdapter):\n    \"\"\"ChatGPT固有のブラウザ情報を提供する。\"\"\"\n\n    URL = \"https://chatgpt.com/\"\n\n    COMPOSER_SELECTOR = (\n        'textarea[aria-label=\"ChatGPT とチャット\"]'\n    )\n\n    SEND_BUTTON_SELECTOR = (\n        'button[aria-label=\"メッセージを送信します\"]'\n    )\n\n    SEND_ACCEPTED_SCRIPT = \"\"\"\n    () => {\n        const element = document.querySelector(\n            'textarea[aria-label=\"ChatGPT とチャット\"]'\n        );\n\n        if (!element) {\n            return false;\n        }\n\n        const content = element.value;\n\n        return typeof content === \"string\"\n            && content.trim() === \"\";\n    }\n    \"\"\"\n\n    @property\n    def url(self):\n        return self.URL\n\n    @property\n    def composer_selector(self):\n        return self.COMPOSER_SELECTOR\n\n    @property\n    def send_button_selector(self):\n        return self.SEND_BUTTON_SELECTOR\n\n    @property\n    def send_accepted_script(self):\n        return self.SEND_ACCEPTED_SCRIPT\n\n    def is_target_url(self, url):\n        hostname = urlparse(url).hostname\n        return hostname in (\n            \"chatgpt.com\",\n            \"www.chatgpt.com\",\n        )\n\n\n__all__ = [\n    \"AIServiceAdapter\",\n    \"ChatGPTAdapter\",\n]\n"
           }
         }
-      },
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 14210624300,
+  "load_duration": 2961126200,
+  "prompt_eval_count": 4994,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 1256033000,
+  "eval_count": 755,
+  "eval_duration": 9977354000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:11:18.3226529Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "adapters.py が作成できました。次に sender.py を置換する必要があります。まず、現在の sender.py の内容を確認して、行番号を把握してから置換します。",
+    "tool_calls": [
       {
-        "id": "call_d83ruofq",
+        "id": "call_0wbrq3zr",
         "function": {
-          "index": 1,
-          "name": "create_file",
-          "arguments": {
-            "file_path": "tests/test_communication.py",
-            "content": "\"\"\"ExternalAICommunication のユニットテスト。\"\"\"\n\nimport unittest\nfrom unittest.mock import Mock, patch\n\nfrom oca_external_communication.communication import (\n    ExternalAICommunication,\n)\n\n\nclass TestExternalAICommunication(unittest.TestCase):\n\n    def setUp(self):\n        self.session = Mock()\n\n        self.communication = ExternalAICommunication(\n            session=self.session\n        )\n\n    def test_constructor_creates_components(self):\n        self.assertIs(\n            self.communication._session,\n            self.session,\n        )\n\n        self.assertIsNotNone(\n            self.communication._sender\n        )\n\n        self.assertIsNotNone(\n            self.communication._response_input\n        )\n\n    def test_constructor_creates_default_session(self):\n        with patch(\n            \"oca_external_communication.communication.\"\n            \"BrowserSessionManager\"\n        ) as mock_session:\n            communication = ExternalAICommunication()\n\n        mock_session.assert_called_once_with()\n\n        self.assertIs(\n            communication._session,\n            mock_session.return_value,\n        )\n\n    def test_start_starts_session(self):\n        result = self.communication.start()\n\n        self.session.start.assert_called_once_with()\n\n        self.assertIs(\n            result,\n            self.communication,\n        )\n\n    def test_send_prompt_delegates_to_sender(self):\n        with patch.object(\n            self.communication._sender,\n            \"send_prompt\",\n            return_value=True,\n        ) as mock_send:\n            result = self.communication.send_prompt(\n                \"test prompt\"\n            )\n\n        mock_send.assert_called_once_with(\n            \"test prompt\"\n        )\n\n        self.assertIs(result, True)\n\n    def test_read_response_delegates_to_response_input(self):\n        with patch.object(\n            self.communication._response_input,\n            \"read_response\",\n            return_value=\"test response\",\n        ) as mock_read:\n            result = self.communication.read_response(\n                \"response.txt\"\n            )\n\n        mock_read.assert_called_once_with(\n            \"response.txt\"\n        )\n\n        self.assertEqual(\n            result,\n            \"test response\",\n        )\n\n    def test_close_closes_session(self):\n        self.communication.close()\n\n        self.session.close.assert_called_once_with()\n\n    def test_context_manager_starts_session(self):\n        with self.communication as entered:\n            self.assertIs(\n                entered,\n                self.communication,\n            )\n\n        self.session.start.assert_called_once_with()\n\n    def test_context_manager_delegates_exit(self):\n        self.communication.__exit__(\n            None,\n            None,\n            None,\n        )\n\n        self.session.__exit__.assert_called_once_with(\n            None,\n            None,\n            None,\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
-          }
-        }
-      },
-      {
-        "id": "call_uoc866dy",
-        "function": {
-          "index": 2,
+          "index": 0,
           "name": "read_file_lines",
           "arguments": {
-            "file_path": "src/oca_external_communication/__init__.py",
+            "file_path": "src/oca_external_communication/sender.py",
             "start_line": 1
           }
         }
@@ -48,34 +59,34 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 21838336400,
-  "load_duration": 2917683300,
-  "prompt_eval_count": 3142,
-  "prompt_eval_cached_count": 0,
-  "prompt_eval_duration": 805155000,
-  "eval_count": 1391,
-  "eval_duration": 18107481000
+  "total_duration": 1296948400,
+  "load_duration": 3836700,
+  "prompt_eval_count": 5776,
+  "prompt_eval_cached_count": 5748,
+  "prompt_eval_duration": 86479000,
+  "eval_count": 84,
+  "eval_duration": 1188006000
 }
 
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T09:39:01.5401003Z",
+  "created_at": "2026-12-24T10:11:36.4357283Z",
   "message": {
     "role": "assistant",
     "content": "",
-    "thinking": "既存の __init__.py の内容を確認しました。ExternalAICommunication を追加するために、ファイルを書き換える必要があります。\n\n指定された新しい __init__.py の内容：\n```python\n\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\nfrom .sender import ChatGPTSender\nfrom .response import ManualResponseInput\nfrom .communication import ExternalAICommunication\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n    \"ChatGPTSender\",\n    \"ManualResponseInput\",\n    \"ExternalAICommunication\",\n]\n```\n\nこれを適用します。",
+    "thinking": "現在の sender.py の行番号が分かりました（1-142）。指定されたコードで全文置換します。ただし、元のファイルの docstring を「ChatGPT へのプロンプト送信機能。」から「外部 AI へのプロンプト送信機能。」に変更し、__all__ も変更する必要があります。",
     "tool_calls": [
       {
-        "id": "call_rxny8r5e",
+        "id": "call_no3dd4zw",
         "function": {
           "index": 0,
           "name": "replace_file_lines",
           "arguments": {
-            "file_path": "src/oca_external_communication/__init__.py",
+            "file_path": "src/oca_external_communication/sender.py",
             "start_line": 1,
-            "end_line": 13,
-            "replace_text": "\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\nfrom .sender import ChatGPTSender\nfrom .response import ManualResponseInput\nfrom .communication import ExternalAICommunication\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n    \"ChatGPTSender\",\n    \"ManualResponseInput\",\n    \"ExternalAICommunication\",\n]"
+            "end_line": 142,
+            "replace_text": "\"\"\"外部 AI へのプロンプト送信機能。\"\"\"\n\nfrom abc import ABC, abstractmethod\nfrom pathlib import Path\n\nfrom playwright.sync_api import TimeoutError as PlaywrightTimeoutError\n\nfrom .adapters import (\n    AIServiceAdapter,\n    ChatGPTAdapter,\n)\n\n\n# 既存コードとの互換性維持のため再公開する。\nCHATGPT_URL = ChatGPTAdapter.URL\nCOMPOSER_SELECTOR = ChatGPTAdapter.COMPOSER_SELECTOR\nSEND_BUTTON_SELECTOR = ChatGPTAdapter.SEND_BUTTON_SELECTOR\nSEND_ACCEPTED_SCRIPT = ChatGPTAdapter.SEND_ACCEPTED_SCRIPT\n\n\nclass Sender(ABC):\n    \"\"\"外部 AI への送信機能の共通インターフェース。\"\"\"\n\n    @abstractmethod\n    def send_prompt(self, prompt):\n        \"\"\"プロンプトを外部 AI へ送信する。\"\"\"\n        raise NotImplementedError\n\n\nclass PlaywrightSender(Sender):\n    \"\"\"Adapter を利用して Playwright 経由でプロンプトを送信する。\"\"\"\n\n    def __init__(self, session, adapter, timeout_ms=15000):\n        if not isinstance(adapter, AIServiceAdapter):\n            raise TypeError(\n                \"adapter は AIServiceAdapter の実装である必要があります\"\n            )\n\n        if (\n            not isinstance(timeout_ms, int)\n            or isinstance(timeout_ms, bool)\n            or timeout_ms <= 0\n        ):\n            raise ValueError(\n                \"timeout_ms は正の整数で指定してください\"\n            )\n\n        self._session = session\n        self._adapter = adapter\n        self._timeout_ms = timeout_ms\n\n    def _get_page(self):\n        page = self._session.page\n\n        if page is None:\n            raise RuntimeError(\n                \"ブラウザセッションが開始されていません\"\n            )\n\n        return page\n\n    def open(self):\n        \"\"\"Adapter が指定する外部 AI サービスを開く。\"\"\"\n\n        page = self._get_page()\n\n        if not self._adapter.is_target_url(page.url):\n            try:\n                page.goto(\n                    self._adapter.url,\n                    wait_until=\"domcontentloaded\",\n                    timeout=self._timeout_ms,\n                )\n            except PlaywrightTimeoutError as exc:\n                raise RuntimeError(\n                    \"外部 AI サービスへのアクセスがタイムアウトしました\"\n                ) from exc\n\n        return self\n\n    def send_prompt(self, prompt):\n        \"\"\"プロンプトを入力して外部 AI サービスへ送信する。\"\"\"\n\n        if not isinstance(prompt, str) or not prompt.strip():\n            raise ValueError(\n                \"プロンプトは空でない文字列で指定してください\"\n            )\n\n        page = self._get_page()\n\n        if not self._adapter.is_target_url(page.url):\n            self.open()\n\n        try:\n            composer = page.locator(\n                self._adapter.composer_selector\n            )\n\n            composer.wait_for(\n                state=\"visible\",\n                timeout=self._timeout_ms,\n            )\n\n            composer.fill(\n                prompt,\n                timeout=self._timeout_ms,\n            )\n\n            send_button = page.locator(\n                self._adapter.send_button_selector\n            )\n\n            send_button.wait_for(\n                state=\"visible\",\n                timeout=self._timeout_ms,\n            )\n\n            send_button.click(\n                timeout=self._timeout_ms\n            )\n\n            page.wait_for_function(\n                self._adapter.send_accepted_script,\n                timeout=self._timeout_ms,\n            )\n\n        except PlaywrightTimeoutError as exc:\n            raise RuntimeError(\n                \"プロンプトの送信受付を確認できませんでした\"\n            ) from exc\n\n        return True\n\n    def send_prompt_file(self, prompt_file_path):\n        \"\"\"UTF-8 テキストファイルを読み込んで送信する。\"\"\"\n\n        path = Path(prompt_file_path)\n\n        if not path.is_file():\n            raise FileNotFoundError(\n                f\"プロンプトファイルが存在しません: {path}\"\n            )\n\n        prompt = path.read_text(encoding=\"utf-8\")\n\n        return self.send_prompt(prompt)\n\n\nclass ChatGPTSender(PlaywrightSender):\n    \"\"\"既存 API との互換性を維持する ChatGPT 専用 Sender。\"\"\"\n\n    def __init__(self, session, timeout_ms=15000):\n        super().__init__(\n            session=session,\n            adapter=ChatGPTAdapter(),\n            timeout_ms=timeout_ms,\n        )\n\n\n__all__ = [\n    \"Sender\",\n    \"PlaywrightSender\",\n    \"ChatGPTSender\",\n    \"CHATGPT_URL\",\n    \"COMPOSER_SELECTOR\",\n    \"SEND_BUTTON_SELECTOR\",\n    \"SEND_ACCEPTED_SCRIPT\",\n]"
           }
         }
       }
@@ -83,101 +94,287 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 4257531700,
-  "load_duration": 3882700,
-  "prompt_eval_count": 4694,
-  "prompt_eval_cached_count": 4532,
-  "prompt_eval_duration": 210998000,
-  "eval_count": 308,
-  "eval_duration": 4028051000
+  "total_duration": 16075138500,
+  "load_duration": 3645700,
+  "prompt_eval_count": 7227,
+  "prompt_eval_cached_count": 5772,
+  "prompt_eval_duration": 628414000,
+  "eval_count": 1150,
+  "eval_duration": 15423138000
 }
 
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T09:39:08.9970031Z",
+  "created_at": "2026-12-24T10:11:45.0776222Z",
   "message": {
     "role": "assistant",
-    "content": "## 完了報告\n\n### 作成・変更したファイル\n\n以下の 3 つのファイルを処理しました：\n\n1. **src/oca_external_communication/communication.py** - 新規作成\n2. **tests/test_communication.py** - 新規作成  \n3. **src/oca_external_communication/__init__.py** - 更新（ExternalAICommunication の追加）\n\n### 各ファイルの実装結果\n\n#### 1. communication.py\n- `ExternalAICommunication` クラスを完成\n- コンストラクタ：セッション、sender、response_input を初期化\n- メソッド実装：`start()`、`send_prompt()`、`read_response()`、`close()`\n- Context Manager 対応：`__enter__()` と `__exit__()`\n\n#### 2. test_communication.py\n- ユニットテストクラスを完成\n- テストケース計 9 つ実装：\n  - `test_constructor_creates_components`\n  - `test_constructor_creates_default_session`\n  - `test_start_starts_session`\n  - `test_send_prompt_delegates_to_sender`\n  - `test_read_response_delegates_to_response_input`\n  - `test_close_closes_session`\n  - `test_context_manager_starts_session`\n  - `test_context_manager_delegates_exit`\n\n#### 3. __init__.py\n- 既存の公開クラスを維持したまま、`ExternalAICommunication` を追加\n- `__all__` に外部通信クラスのエクスポートを追加\n\n### 実行すべきテストコマンド\n\nテストを実行しないという制約がありますが、必要であれば以下でテスト実行が可能：\n\n```bash\npython -m pytest tests/test_communication.py\n# または\npython -m unittest discover -s tests\n```",
-    "thinking": "すべてのファイルの実装が完了しました。現在の変更点を確認してみましょう。"
+    "content": "",
+    "thinking": "sender.py が置き換えられました。次に test_adapters.py を新規作成します。",
+    "tool_calls": [
+      {
+        "id": "call_bgsdkam0",
+        "function": {
+          "index": 0,
+          "name": "create_file",
+          "arguments": {
+            "file_path": "tests/test_adapters.py",
+            "content": "\"\"\"AIServiceAdapter と ChatGPTAdapter のテスト。\"\"\"\n\nimport unittest\n\nfrom oca_external_communication.adapters import (\n    AIServiceAdapter,\n    ChatGPTAdapter,\n)\n\n\nclass TestChatGPTAdapter(unittest.TestCase):\n\n    def setUp(self):\n        self.adapter = ChatGPTAdapter()\n\n    def test_adapter_implements_common_interface(self):\n        self.assertIsInstance(\n            self.adapter,\n            AIServiceAdapter,\n        )\n\n    def test_url(self):\n        self.assertEqual(\n            self.adapter.url,\n            \"https://chatgpt.com/\",\n        )\n\n    def test_composer_selector(self):\n        self.assertEqual(\n            self.adapter.composer_selector,\n            'textarea[aria-label=\"ChatGPT とチャット\"]',\n        )\n\n    def test_send_button_selector(self):\n        self.assertEqual(\n            self.adapter.send_button_selector,\n            'button[aria-label=\"メッセージを送信します\"]',\n        )\n\n    def test_send_accepted_script(self):\n        self.assertIn(\n            \"textarea\",\n            self.adapter.send_accepted_script,\n        )\n\n    def test_is_target_url(self):\n        self.assertTrue(\n            self.adapter.is_target_url(\n                \"https://chatgpt.com/\"\n            )\n        )\n\n        self.assertTrue(\n            self.adapter.is_target_url(\n                \"https://www.chatgpt.com/\"\n            )\n        )\n\n    def test_rejects_other_urls(self):\n        self.assertFalse(\n            self.adapter.is_target_url(\n                \"https://example.com/\"\n            )\n        )\n\n        self.assertFalse(\n            self.adapter.is_target_url(\n                \"https://not-chatgpt.com/\"\n            )\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+          }
+        }
+      }
+    ]
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 5427790200,
-  "load_duration": 3836100,
-  "prompt_eval_count": 5037,
-  "prompt_eval_cached_count": 5001,
-  "prompt_eval_duration": 103144000,
-  "eval_count": 394,
-  "eval_duration": 5304589000
+  "total_duration": 6593017700,
+  "load_duration": 3870500,
+  "prompt_eval_count": 8412,
+  "prompt_eval_cached_count": 7223,
+  "prompt_eval_duration": 493534000,
+  "eval_count": 449,
+  "eval_duration": 6071382000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:12:01.4923536Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "test_adapters.py が作成できました。最後に test_playwright_sender.py を新規作成します。",
+    "tool_calls": [
+      {
+        "id": "call_n7mbrxwm",
+        "function": {
+          "index": 0,
+          "name": "create_file",
+          "arguments": {
+            "file_path": "tests/test_playwright_sender.py",
+            "content": "\"\"\"PlaywrightSender のユニットテスト。\"\"\"\n\nimport unittest\nfrom unittest.mock import Mock\n\nfrom playwright.sync_api import TimeoutError as PlaywrightTimeoutError\n\nfrom oca_external_communication.adapters import ChatGPTAdapter\nfrom oca_external_communication.sender import (\n    PlaywrightSender,\n    Sender,\n)\n\n\nclass TestPlaywrightSender(unittest.TestCase):\n\n    def setUp(self):\n        self.session = Mock()\n        self.page = Mock()\n        self.session.page = self.page\n        self.page.url = \"https://chatgpt.com/\"\n\n        self.composer = Mock()\n        self.send_button = Mock()\n\n        self.page.locator.side_effect = [\n            self.composer,\n            self.send_button,\n        ]\n\n        self.adapter = ChatGPTAdapter()\n\n        self.sender = PlaywrightSender(\n            session=self.session,\n            adapter=self.adapter,\n        )\n\n    def test_implements_sender_interface(self):\n        self.assertIsInstance(\n            self.sender,\n            Sender,\n        )\n\n    def test_constructor_rejects_invalid_adapter(self):\n        with self.assertRaises(TypeError):\n            PlaywrightSender(\n                session=self.session,\n                adapter=object(),\n            )\n\n    def test_constructor_rejects_invalid_timeout(self):\n        for value in (0, -1, True, \"1000\", None):\n            with self.subTest(value=value):\n                with self.assertRaises(ValueError):\n                    PlaywrightSender(\n                        self.session,\n                        self.adapter,\n                        timeout_ms=value,\n                    )\n\n    def test_open_uses_adapter_url(self):\n        self.page.url = \"about:blank\"\n\n        result = self.sender.open()\n\n        self.page.goto.assert_called_once_with(\n            self.adapter.url,\n            wait_until=\"domcontentloaded\",\n            timeout=15000,\n        )\n\n        self.assertIs(result, self.sender)\n\n    def test_open_does_not_navigate_on_target_url(self):\n        result = self.sender.open()\n\n        self.page.goto.assert_not_called()\n        self.assertIs(result, self.sender)\n\n    def test_open_wraps_navigation_timeout(self):\n        self.page.url = \"about:blank\"\n        self.page.goto.side_effect = PlaywrightTimeoutError(\n            \"navigation timeout\"\n        )\n\n        with self.assertRaisesRegex(RuntimeError, \"タイムアウト\"):\n            self.sender.open()\n\n    def test_send_prompt_rejects_empty_prompt(self):\n        for prompt in (\"\", \"   \", \"\\n\", None, 123):\n            with self.subTest(prompt=prompt):\n                with self.assertRaises(ValueError):\n                    self.sender.send_prompt(prompt)\n\n    def test_send_prompt_requires_started_session(self):\n        self.session.page = None\n\n        with self.assertRaises(RuntimeError):\n            self.sender.send_prompt(\"test prompt\")\n\n    def test_send_prompt_uses_adapter_selectors(self):\n        self.sender.send_prompt(\"test prompt\")\n\n        self.page.locator.assert_any_call(\n            self.adapter.composer_selector\n        )\n\n        self.page.locator.assert_any_call(\n            self.adapter.send_button_selector\n        )\n\n    def test_send_prompt_fills_composer(self):\n        result = self.sender.send_prompt(\"test prompt\")\n\n        self.composer.fill.assert_called_once_with(\n            \"test prompt\",\n            timeout=15000,\n        )\n\n        self.assertIs(result, True)\n\n    def test_send_prompt_clicks_button(self):\n        self.sender.send_prompt(\"test prompt\")\n\n        self.send_button.click.assert_called_once_with(\n            timeout=15000,\n        )\n\n    def test_send_prompt_waits_for_acceptance(self):\n        self.sender.send_prompt(\"test prompt\")\n\n        self.page.wait_for_function.assert_called_once_with(\n            self.adapter.send_accepted_script,\n            timeout=15000,\n        )\n\n    def test_send_prompt_wraps_timeout(self):\n        self.page.wait_for_function.side_effect = (\n            PlaywrightTimeoutError(\"send timeout\")\n        )\n\n        with self.assertRaisesRegex(RuntimeError, \"送信受付\"):\n            self.sender.send_prompt(\"test prompt\")\n\n    def test_send_prompt_opens_target_url_when_needed(self):\n        self.page.url = \"about:blank\"\n\n        self.sender.send_prompt(\"test prompt\")\n\n        self.page.goto.assert_called_once_with(\n            self.adapter.url,\n            wait_until=\"domcontentloaded\",\n            timeout=15000,\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 14365573800,
+  "load_duration": 4128900,
+  "prompt_eval_count": 8884,
+  "prompt_eval_cached_count": 8860,
+  "prompt_eval_duration": 93470000,
+  "eval_count": 1040,
+  "eval_duration": 14246421000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:12:08.6754614Z",
+  "message": {
+    "role": "assistant",
+    "content": "完了しました。作成・変更したファイルと実行すべきテストコマンドを報告します。\n\n## 完了報告\n\n### 作成・変更したファイル\n\n1. `src/oca_external_communication/adapters.py` - **新規作成**\n   - `AIServiceAdapter` ベースインターフェースの定義\n   - `ChatGPTAdapter` の実装（URL、Selector、スクリプトを Adapter に集約）\n\n2. `src/oca_external_communication/sender.py` - **全文置換**\n   - 既存コードとの互換性を維持しつつ、`Sender`インターフェースと`PlaywrightSender` クラスを追加\n   - `ChatGPTSender` は引き続き使用可能\n\n3. `tests/test_adapters.py` - **新規作成**\n   - `AIServiceAdapter` と `ChatGPTAdapter` のテスト\n\n4. `tests/test_playwright_sender.py` - **新規作成**\n   - `PlaywrightSender` クラスのユニットテスト\n\n### 実行すべきテストコマンド\n\n```bash\npytest tests/test_adapters.py\npytest tests/test_playwright_sender.py\n```",
+    "thinking": "すべてのファイルが作成・変更されました。完了報告を作成します。\n\n作成・変更したファイル：\n1. `src/oca_external_communication/adapters.py` - 新規作成\n2. `src/oca_external_communication/sender.py` - 全文置換\n3. `tests/test_adapters.py` - 新規作成\n4. `tests/test_playwright_sender.py` - 新規作成\n\n実行すべきテストコマンド：\n- pytest tests/test_adapters.py\n- pytest tests/test_playwright_sender.py"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 5130757300,
+  "load_duration": 4429300,
+  "prompt_eval_count": 9948,
+  "prompt_eval_cached_count": 9923,
+  "prompt_eval_duration": 94450000,
+  "eval_count": 355,
+  "eval_duration": 5006291000
 }
 
 === Tool Execution (Round 1) ===
 Tool requested: create_file
-Tool result: Created file: src/oca_external_communication/communication.py
-Tool requested: create_file
-Tool result: Created file: tests/test_communication.py
-Tool requested: read_file_lines
-Tool result: Total lines: 13
-1: """OCA External Communication MVP パッケージ。"""
-2: 
-3: from .browser import BrowserOperator
-4: from .session import BrowserSessionManager
-5: from .sender import ChatGPTSender
-6: from .response import ManualResponseInput
-7: 
-8: __all__ = [
-9:     "BrowserOperator",
-10:     "BrowserSessionManager",
-11:     "ChatGPTSender",
-12:     "ManualResponseInput",
-13: ]
+Tool result: Created file: src/oca_external_communication/adapters.py
 
 === Tool Execution (Round 2) ===
+Tool requested: read_file_lines
+Tool result: Total lines: 142
+1: """ChatGPTへのプロンプト送信機能。"""
+2: 
+3: from pathlib import Path
+4: from urllib.parse import urlparse
+5: 
+6: from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+7: 
+8: 
+9: CHATGPT_URL = "https://chatgpt.com/"
+10: COMPOSER_SELECTOR = 'textarea[aria-label="ChatGPT とチャット"]'
+11: SEND_BUTTON_SELECTOR = (
+12:     'button[aria-label="メッセージを送信します"]'
+13: )
+14: 
+15: SEND_ACCEPTED_SCRIPT = """
+16: () => {
+17:     const element = document.querySelector(
+18:         'textarea[aria-label="ChatGPT とチャット"]'
+19:     );
+20: 
+21:     if (!element) {
+22:         return false;
+23:     }
+24: 
+25:     const content = element.value;
+26: 
+27:     return typeof content === "string" && content.trim() === "";
+28: }
+29: """
+30: 
+31: 
+32: class ChatGPTSender:
+33:     """BrowserSessionManager の Page を利用して ChatGPT へ送信する。"""
+34: 
+35:     def __init__(self, session, timeout_ms=15000):
+36:         if (
+37:             not isinstance(timeout_ms, int)
+38:             or isinstance(timeout_ms, bool)
+39:             or timeout_ms <= 0
+40:         ):
+41:             raise ValueError("timeout_ms は正の整数で指定してください")
+42: 
+43:         self._session = session
+44:         self._timeout_ms = timeout_ms
+45: 
+46:     def _get_page(self):
+47:         page = self._session.page
+48: 
+49:         if page is None:
+50:             raise RuntimeError(
+51:                 "ブラウザセッションが開始されていません"
+52:             )
+53: 
+54:         return page
+55: 
+56:     @staticmethod
+57:     def _is_chatgpt_url(url):
+58:         hostname = urlparse(url).hostname
+59:         return hostname in ("chatgpt.com", "www.chatgpt.com")
+60: 
+61:     def open(self):
+62:         """ChatGPT をブラウザで開く。"""
+63: 
+64:         page = self._get_page()
+65: 
+66:         if not self._is_chatgpt_url(page.url):
+67:             try:
+68:                 page.goto(
+69:                     CHATGPT_URL,
+70:                     wait_until="domcontentloaded",
+71:                     timeout=self._timeout_ms,
+72:                 )
+73:             except PlaywrightTimeoutError as exc:
+74:                 raise RuntimeError(
+75:                     "ChatGPT へのアクセスがタイムアウトしました"
+76:                 ) from exc
+77: 
+78:         return self
+79: 
+80:     def send_prompt(self, prompt):
+81:         """プロンプトを入力して ChatGPT へ送信する。"""
+82: 
+83:         if not isinstance(prompt, str) or not prompt.strip():
+84:             raise ValueError(
+85:                 "プロンプトは空でない文字列で指定してください"
+86:             )
+87: 
+88:         page = self._get_page()
+89: 
+90:         if not self._is_chatgpt_url(page.url):
+91:             self.open()
+92: 
+93:         try:
+94:             composer = page.locator(COMPOSER_SELECTOR)
+95: 
+96:             composer.wait_for(
+97:                 state="visible",
+98:                 timeout=self._timeout_ms,
+99:             )
+100: 
+101:             composer.fill(
+102:                 prompt,
+103:                 timeout=self._timeout_ms,
+104:             )
+105: 
+106:             send_button = page.locator(SEND_BUTTON_SELECTOR)
+107: 
+108:             send_button.wait_for(
+109:                 state="visible",
+110:                 timeout=self._timeout_ms,
+111:             )
+112: 
+113:             send_button.click(timeout=self._timeout_ms)
+114: 
+115:             page.wait_for_function(
+116:                 SEND_ACCEPTED_SCRIPT,
+117:                 timeout=self._timeout_ms,
+118:             )
+119: 
+120:         except PlaywrightTimeoutError as exc:
+121:             raise RuntimeError(
+122:                 "プロンプトの送信受付を確認できませんでした"
+123:             ) from exc
+124: 
+125:         return True
+126: 
+127:     def send_prompt_file(self, prompt_file_path):
+128:         """UTF-8 テキストファイルを読み込んで送信する。"""
+129: 
+130:         path = Path(prompt_file_path)
+131: 
+132:         if not path.is_file():
+133:             raise FileNotFoundError(
+134:                 f"プロンプトファイルが存在しません: {path}"
+135:             )
+136: 
+137:         prompt = path.read_text(encoding="utf-8")
+138: 
+139:         return self.send_prompt(prompt)
+140: 
+141: 
+142: __all__ = ["ChatGPTSender"]
+
+=== Tool Execution (Round 3) ===
 Tool requested: replace_file_lines
-Tool result: Replaced lines 1-13 in src/oca_external_communication/__init__.py.
+Tool result: Replaced lines 1-142 in src/oca_external_communication/sender.py.
+
+=== Tool Execution (Round 4) ===
+Tool requested: create_file
+Tool result: Created file: tests/test_adapters.py
+
+=== Tool Execution (Round 5) ===
+Tool requested: create_file
+Tool result: Created file: tests/test_playwright_sender.py
 
 === Final Response ===
+完了しました。作成・変更したファイルと実行すべきテストコマンドを報告します。
+
 ## 完了報告
 
 ### 作成・変更したファイル
 
-以下の 3 つのファイルを処理しました：
+1. `src/oca_external_communication/adapters.py` - **新規作成**
+   - `AIServiceAdapter` ベースインターフェースの定義
+   - `ChatGPTAdapter` の実装（URL、Selector、スクリプトを Adapter に集約）
 
-1. **src/oca_external_communication/communication.py** - 新規作成
-2. **tests/test_communication.py** - 新規作成  
-3. **src/oca_external_communication/__init__.py** - 更新（ExternalAICommunication の追加）
+2. `src/oca_external_communication/sender.py` - **全文置換**
+   - 既存コードとの互換性を維持しつつ、`Sender`インターフェースと`PlaywrightSender` クラスを追加
+   - `ChatGPTSender` は引き続き使用可能
 
-### 各ファイルの実装結果
+3. `tests/test_adapters.py` - **新規作成**
+   - `AIServiceAdapter` と `ChatGPTAdapter` のテスト
 
-#### 1. communication.py
-- `ExternalAICommunication` クラスを完成
-- コンストラクタ：セッション、sender、response_input を初期化
-- メソッド実装：`start()`、`send_prompt()`、`read_response()`、`close()`
-- Context Manager 対応：`__enter__()` と `__exit__()`
-
-#### 2. test_communication.py
-- ユニットテストクラスを完成
-- テストケース計 9 つ実装：
-  - `test_constructor_creates_components`
-  - `test_constructor_creates_default_session`
-  - `test_start_starts_session`
-  - `test_send_prompt_delegates_to_sender`
-  - `test_read_response_delegates_to_response_input`
-  - `test_close_closes_session`
-  - `test_context_manager_starts_session`
-  - `test_context_manager_delegates_exit`
-
-#### 3. __init__.py
-- 既存の公開クラスを維持したまま、`ExternalAICommunication` を追加
-- `__all__` に外部通信クラスのエクスポートを追加
+4. `tests/test_playwright_sender.py` - **新規作成**
+   - `PlaywrightSender` クラスのユニットテスト
 
 ### 実行すべきテストコマンド
 
-テストを実行しないという制約がありますが、必要であれば以下でテスト実行が可能：
-
 ```bash
-python -m pytest tests/test_communication.py
-# または
-python -m unittest discover -s tests
+pytest tests/test_adapters.py
+pytest tests/test_playwright_sender.py
 ```
