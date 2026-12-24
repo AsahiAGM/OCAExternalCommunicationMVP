@@ -7,7 +7,11 @@ from unittest.mock import Mock
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from oca_external_communication.sender import ChatGPTSender
+from oca_external_communication.sender import (
+    ChatGPTSender,
+    COMPOSER_SELECTOR,
+    SEND_BUTTON_SELECTOR,
+)
 
 
 class TestChatGPTSender(unittest.TestCase):
@@ -20,7 +24,6 @@ class TestChatGPTSender(unittest.TestCase):
 
         self.composer = Mock()
         self.send_button = Mock()
-        self.send_button.is_enabled.return_value = True
 
         self.page.locator.side_effect = [
             self.composer,
@@ -34,7 +37,6 @@ class TestChatGPTSender(unittest.TestCase):
 
     def test_constructor_custom_timeout(self):
         sender = ChatGPTSender(self.session, timeout_ms=5000)
-
         self.assertEqual(sender._timeout_ms, 5000)
 
     def test_constructor_rejects_invalid_timeout(self):
@@ -82,6 +84,24 @@ class TestChatGPTSender(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.sender.send_prompt("test prompt")
 
+    def test_send_prompt_uses_verified_composer_selector(self):
+        self.sender.send_prompt("test prompt")
+
+        self.page.locator.assert_any_call(COMPOSER_SELECTOR)
+        self.assertEqual(
+            COMPOSER_SELECTOR,
+            'textarea[aria-label="ChatGPT とチャット"]',
+        )
+
+    def test_send_prompt_uses_verified_send_button_selector(self):
+        self.sender.send_prompt("test prompt")
+
+        self.page.locator.assert_any_call(SEND_BUTTON_SELECTOR)
+        self.assertEqual(
+            SEND_BUTTON_SELECTOR,
+            'button[aria-label="メッセージを送信します"]',
+        )
+
     def test_send_prompt_fills_composer(self):
         result = self.sender.send_prompt("test prompt")
 
@@ -114,18 +134,13 @@ class TestChatGPTSender(unittest.TestCase):
             timeout=15000,
         )
 
-    def test_send_prompt_checks_send_button_enabled(self):
+    def test_send_prompt_does_not_check_send_button_enabled(self):
         self.sender.send_prompt("test prompt")
 
-        self.send_button.is_enabled.assert_called_once_with()
-
-    def test_send_prompt_rejects_disabled_send_button(self):
-        self.send_button.is_enabled.return_value = False
-
-        with self.assertRaisesRegex(RuntimeError, "無効"):
-            self.sender.send_prompt("test prompt")
-
-        self.send_button.click.assert_not_called()
+        self.send_button.is_enabled.assert_not_called()
+        self.send_button.click.assert_called_once_with(
+            timeout=15000,
+        )
 
     def test_send_prompt_waits_for_send_acceptance(self):
         self.sender.send_prompt("test prompt")
@@ -134,6 +149,12 @@ class TestChatGPTSender(unittest.TestCase):
 
         args = self.page.wait_for_function.call_args
         self.assertEqual(args.kwargs["timeout"], 15000)
+
+        script = args.args[0]
+        self.assertIn(
+            'textarea[aria-label="ChatGPT とチャット"]',
+            script,
+        )
 
     def test_send_prompt_wraps_timeout(self):
         self.page.wait_for_function.side_effect = (
@@ -157,7 +178,9 @@ class TestChatGPTSender(unittest.TestCase):
     def test_send_prompt_file_reads_utf8_and_sends(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             prompt_path = Path(temp_dir) / "prompt.txt"
-            prompt_text = "日本語のプロンプト\n\nコードを生成してください。"
+            prompt_text = (
+                "日本語のプロンプト\n\nコードを生成してください。"
+            )
             prompt_path.write_text(
                 prompt_text,
                 encoding="utf-8",

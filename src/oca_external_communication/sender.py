@@ -7,22 +7,22 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 
 CHATGPT_URL = "https://chatgpt.com/"
-COMPOSER_SELECTOR = '[data-testid="prompt-textarea"]'
-SEND_BUTTON_SELECTOR = 'button[data-testid="send-button"]'
+COMPOSER_SELECTOR = 'textarea[aria-label="ChatGPT とチャット"]'
+SEND_BUTTON_SELECTOR = (
+    'button[aria-label="メッセージを送信します"]'
+)
 
 SEND_ACCEPTED_SCRIPT = """
 () => {
     const element = document.querySelector(
-        '[data-testid="prompt-textarea"]'
+        'textarea[aria-label="ChatGPT とチャット"]'
     );
 
     if (!element) {
         return false;
     }
 
-    const content = "value" in element
-        ? element.value
-        : element.innerText;
+    const content = element.value;
 
     return typeof content === "string" && content.trim() === "";
 }
@@ -92,25 +92,23 @@ class ChatGPTSender:
 
         try:
             composer = page.locator(COMPOSER_SELECTOR)
+
             composer.wait_for(
                 state="visible",
                 timeout=self._timeout_ms,
             )
+
             composer.fill(
                 prompt,
                 timeout=self._timeout_ms,
             )
 
             send_button = page.locator(SEND_BUTTON_SELECTOR)
+
             send_button.wait_for(
                 state="visible",
                 timeout=self._timeout_ms,
             )
-
-            if not send_button.is_enabled():
-                raise RuntimeError(
-                    "ChatGPT の送信ボタンが無効です"
-                )
 
             send_button.click(timeout=self._timeout_ms)
 
