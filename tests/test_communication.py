@@ -1,34 +1,54 @@
 """ExternalAICommunication のユニットテスト。"""
 
 import unittest
-from unittest.mock import  MagicMock,Mock, patch
+from unittest.mock import MagicMock, patch
 
 from oca_external_communication.communication import (
     ExternalAICommunication,
 )
+from oca_external_communication.response import ManualResponseInput
+from oca_external_communication.sender import (
+    ChatGPTSender,
+    Sender,
+)
+
+
+class FakeSender(Sender):
+    """テスト用 Sender。"""
+
+    def __init__(self):
+        self.sent_prompts = []
+
+    def send_prompt(self, prompt):
+        self.sent_prompts.append(prompt)
+        return True
 
 
 class TestExternalAICommunication(unittest.TestCase):
 
     def setUp(self):
         self.session = MagicMock()
+        self.sender = FakeSender()
 
         self.communication = ExternalAICommunication(
-            session=self.session
+            session=self.session,
+            sender=self.sender,
         )
 
-    def test_constructor_creates_components(self):
+    def test_constructor_uses_injected_components(self):
         self.assertIs(
             self.communication._session,
             self.session,
         )
 
-        self.assertIsNotNone(
-            self.communication._sender
+        self.assertIs(
+            self.communication._sender,
+            self.sender,
         )
 
-        self.assertIsNotNone(
-            self.communication._response_input
+        self.assertIsInstance(
+            self.communication._response_input,
+            ManualResponseInput,
         )
 
     def test_constructor_creates_default_session(self):
@@ -45,6 +65,36 @@ class TestExternalAICommunication(unittest.TestCase):
             mock_session.return_value,
         )
 
+    def test_constructor_creates_default_sender(self):
+        with patch(
+            "oca_external_communication.communication."
+            "BrowserSessionManager"
+        ) as mock_session:
+            communication = ExternalAICommunication()
+
+        self.assertIsInstance(
+            communication._sender,
+            ChatGPTSender,
+        )
+
+        self.assertIs(
+            communication._sender._session,
+            mock_session.return_value,
+        )
+
+    def test_constructor_rejects_invalid_sender(self):
+        with self.assertRaises(TypeError):
+            ExternalAICommunication(
+                session=self.session,
+                sender=object(),
+            )
+
+    def test_constructor_requires_session_for_injected_sender(self):
+        with self.assertRaises(ValueError):
+            ExternalAICommunication(
+                sender=self.sender,
+            )
+
     def test_start_starts_session(self):
         result = self.communication.start()
 
@@ -55,18 +105,14 @@ class TestExternalAICommunication(unittest.TestCase):
             self.communication,
         )
 
-    def test_send_prompt_delegates_to_sender(self):
-        with patch.object(
-            self.communication._sender,
-            "send_prompt",
-            return_value=True,
-        ) as mock_send:
-            result = self.communication.send_prompt(
-                "test prompt"
-            )
-
-        mock_send.assert_called_once_with(
+    def test_send_prompt_delegates_to_injected_sender(self):
+        result = self.communication.send_prompt(
             "test prompt"
+        )
+
+        self.assertEqual(
+            self.sender.sent_prompts,
+            ["test prompt"],
         )
 
         self.assertIs(result, True)

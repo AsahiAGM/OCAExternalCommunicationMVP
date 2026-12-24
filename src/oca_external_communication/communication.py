@@ -1,21 +1,36 @@
 """外部AI通信機能の統合インターフェース。"""
 
 from .response import ManualResponseInput
-from .sender import ChatGPTSender
+from .sender import ChatGPTSender, Sender
 from .session import BrowserSessionManager
 
 
 class ExternalAICommunication:
-    """外部AIへの送信と手動回答入力を統合する。"""
+    """外部 AI への送信と手動回答入力を統合する。"""
 
-    def __init__(self, session=None):
+    def __init__(self, session=None, sender=None):
+        if sender is not None and not isinstance(sender, Sender):
+            raise TypeError(
+                "sender は Sender の実装である必要があります"
+            )
+
+        if sender is not None and session is None:
+            raise ValueError(
+                "sender を注入する場合は session も指定してください"
+            )
+
         self._session = (
             session
             if session is not None
             else BrowserSessionManager()
         )
 
-        self._sender = ChatGPTSender(self._session)
+        self._sender = (
+            sender
+            if sender is not None
+            else ChatGPTSender(self._session)
+        )
+
         self._response_input = ManualResponseInput()
 
     def start(self):
@@ -24,7 +39,7 @@ class ExternalAICommunication:
         return self
 
     def send_prompt(self, prompt):
-        """外部AIへプロンプトを送信する。"""
+        """Sender へプロンプト送信を委譲する。"""
         return self._sender.send_prompt(prompt)
 
     def read_response(self, response_file_path):
@@ -38,11 +53,11 @@ class ExternalAICommunication:
         self._session.close()
 
     def __enter__(self):
-        """Context Manager開始処理。"""
+        """Context Manager 開始処理。"""
         return self.start()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        """Context Manager終了処理。"""
+        """Context Manager 終了処理。"""
         return self._session.__exit__(
             exc_type,
             exc_val,
