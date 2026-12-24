@@ -1,126 +1,253 @@
-"""
-OCA External Communication MVP - ブラウザ操作クラスのテスト。
-
-外部 Web サイトの可用性に依存しないテスト方法を優先し、
-基本的な動作確認とモック化によるユニットテストを実施します。
-"""
-
 import unittest
+from unittest.mock import MagicMock, Mock, call, patch
+
+from oca_external_communication import BrowserOperator
 
 
 class TestBrowserOperator(unittest.TestCase):
-    """ブラウザ操作クラスの基本動作テスト"""
 
-    def test_init_default(self):
-        """headless=True で初期化できる"""
-        from oca_external_communication.browser import BrowserOperator
-        operator = BrowserOperator(headless=True)
-        self.assertEqual(operator.headless, True)
-        self.assertIsNotNone(operator)
-        self.assertTrue(hasattr(operator, 'init'))
-        self.assertTrue(hasattr(operator, 'goto'))
-        self.assertTrue(hasattr(operator, 'close'))
+    def setUp(self):
+        self.operator = BrowserOperator()
 
-    def test_init_headless_false(self):
-        """headless=False で初期化できる"""
-        from oca_external_communication.browser import BrowserOperator
+        self.manager = MagicMock()
+        self.playwright = MagicMock()
+        self.browser = MagicMock()
+        self.context = MagicMock()
+        self.page = MagicMock()
+
+        self.manager.start.return_value = self.playwright
+        self.playwright.chromium.launch.return_value = self.browser
+        self.browser.new_context.return_value = self.context
+        self.context.new_page.return_value = self.page
+
+        self.patcher = patch(
+            "oca_external_communication.browser.sync_playwright",
+            return_value=self.manager
+        )
+        self.mock_sync_playwright = self.patcher.start()
+        self.addCleanup(self.patcher.stop)
+
+        self.lifecycle = Mock()
+        self.lifecycle.attach_mock(self.manager.start, "start")
+        self.lifecycle.attach_mock(
+            self.playwright.chromium.launch, "launch"
+        )
+        self.lifecycle.attach_mock(
+            self.browser.new_context, "new_context"
+        )
+        self.lifecycle.attach_mock(
+            self.context.new_page, "new_page"
+        )
+        self.lifecycle.attach_mock(self.context.close, "context_close")
+        self.lifecycle.attach_mock(self.browser.close, "browser_close")
+        self.lifecycle.attach_mock(self.playwright.stop, "stop")
+
+    def test_constructor_default_values(self):
+        operator = BrowserOperator()
+
+        self.assertTrue(operator.headless)
+        self.assertIsNone(operator.sync_api)
+        self.assertIsNone(operator.browser)
+        self.assertIsNone(operator.context)
+        self.assertIsNone(operator.page)
+
+    def test_constructor_headless_false(self):
         operator = BrowserOperator(headless=False)
-        self.assertEqual(operator.headless, False)
 
-    def test_init_chainable(self):
-        """init() はチェーン式呼び出しに対応する"""
-        from oca_external_communication.browser import BrowserOperator
-        operator = BrowserOperator()
-        result = operator.init()
-        self.assertIs(result, operator)
+        self.assertFalse(operator.headless)
 
-    def test_goto_exists(self):
-        """goto メソッドが存在し、メタデータを持つ"""
-        from oca_external_communication.browser import BrowserOperator
-        operator = BrowserOperator()
-        # 実装の存在を確認（呼び出さずに）
-        self.assertTrue(hasattr(operator, 'goto'))
-        self.assertTrue(callable(getattr(operator, 'goto')))
+    def test_constructor_does_not_start_playwright(self):
+        self.mock_sync_playwright.assert_not_called()
 
-    def test_close_exists(self):
-        """close メソッドが存在し、コール可能"""
-        from oca_external_communication.browser import BrowserOperator
-        operator = BrowserOperator()
-        self.assertTrue(hasattr(operator, 'close'))
-        self.assertTrue(callable(getattr(operator, 'close')))
+    def test_init_returns_self(self):
+        result = self.operator.init()
 
-    def test_del_called_close(self):
-        """デストラクタが close を呼び出す（ただし、実際には __del__ が自動的に呼ばれることを確認）"""
-        from oca_external_communication.browser import BrowserOperator
-        operator = BrowserOperator()
-        # __del__ はオブジェクトが破棄された際に呼ばれるため、直接テストは困難
-        # ただし、メソッドが存在することを確認
-        self.assertTrue(hasattr(operator, '__del__'))
+        self.assertIs(result, self.operator)
 
-    def test_context_manager(self):
-        """コンテキストマネージャーが正常に機能する"""
-        from oca_external_communication.browser import BrowserOperator
+    def test_init_creates_all_resources(self):
+        self.operator.init()
 
-        with BrowserOperator() as operator:
-            # コンテキストマネージャー内で動作可能であることを確認
-            self.assertIsNotNone(operator)
-            # note: init() は __enter__ で呼ばれますが、実際にブラウザが起動しているかどうかは確認しません
-            # （外部依存に依存したいため）
+        self.assertIs(self.operator.sync_api, self.playwright)
+        self.assertIs(self.operator.browser, self.browser)
+        self.assertIs(self.operator.context, self.context)
+        self.assertIs(self.operator.page, self.page)
 
-        # 外側では close() が自動的に呼ばれていることが期待される
+    def test_init_calls_resources_in_correct_order(self):
+        self.operator.init()
 
-    def test_goto_with_invalid_url(self):
-        """無効な URL はエラーを発生させる（または適切に処理する）"""
-        from oca_external_communication.browser import BrowserOperator
+        self.assertEqual(
+            self.lifecycle.mock_calls,
+            [
+                call.start(),
+                call.launch(headless=True),
+                call.new_context(),
+                call.new_page(),
+            ],
+        )
 
-        operator = BrowserOperator(headless=True)
+    def test_init_is_idempotent(self):
+        self.operator.init()
+
+        first_calls = self.lifecycle.mock_calls.copy()
+
+        self.operator.init()
+
+        self.assertEqual(self.lifecycle.mock_calls, first_calls)
+
+    def test_init_respects_headless_false(self):
+        operator = BrowserOperator(headless=False)
         operator.init()
 
-        try:
-            # localhost のようなテスト可能な URL を使用
-            operator.goto('http://localhost:80/invalid-path')
-        except Exception as e:
-            self.assertIn("ERROR", str(e).lower() or "timeout" in str(e).lower())
+        self.playwright.chromium.launch.assert_called_once_with(
+            headless=False
+        )
 
-    def test_goto_localhost(self):
-        """ローカルホストへのアクセスは動作する（ただし、実際に起動したブラウザで確認）"""
-        from oca_external_communication.browser import BrowserOperator
+    def test_goto_calls_page_goto(self):
+        self.operator.init()
 
-        operator = BrowserOperator(headless=True)
-        try:
-            operator.init()
-            # 実際には localhost を使用するが、http://localhost は通常動作しない
-            # 代わりに httpbin.org などを使用し、アクセス可能な URL でテスト
-            operator.goto('https://example.com')
-            self.assertIsNotNone(operator.page)
-        finally:
-            operator.close()
+        result = self.operator.goto("https://example.com")
 
-    def test_goto_https_site(self):
-        """HTTPS サイトへのアクセスは動作する"""
-        from oca_external_communication.browser import BrowserOperator
+        self.page.goto.assert_called_once_with("https://example.com")
+        self.assertIs(result, self.operator)
 
-        operator = BrowserOperator(headless=True)
-        try:
-            operator.init()
-            operator.goto('https://example.com')
-            # ページが読み込まれたことを確認
-            self.assertIsNotNone(operator.page)
-        finally:
-            operator.close()
+    def test_goto_rejects_empty_string(self):
+        self.operator.init()
 
-    def test_goto_example_com(self):
-        """example.com へのアクセスは動作する"""
-        from oca_external_communication.browser import BrowserOperator
+        with self.assertRaises(ValueError):
+            self.operator.goto("")
 
-        operator = BrowserOperator(headless=True)
-        try:
-            operator.init()
-            operator.goto('https://example.com')
-            self.assertIsNotNone(operator.page)
-        finally:
-            operator.close()
+    def test_goto_rejects_whitespace_string(self):
+        self.operator.init()
+
+        with self.assertRaises(ValueError):
+            self.operator.goto("   ")
+
+    def test_goto_rejects_non_string(self):
+        self.operator.init()
+
+        with self.assertRaises(ValueError):
+            self.operator.goto(None)
+
+    def test_goto_rejects_uninitialized_browser(self):
+        with self.assertRaises(RuntimeError):
+            self.operator.goto("https://example.com")
+
+    def test_goto_wraps_page_exception(self):
+        self.operator.init()
+        self.page.goto.side_effect = Exception("navigation error")
+
+        with self.assertRaises(RuntimeError):
+            self.operator.goto("https://example.com")
+
+    def test_close_releases_resources_in_correct_order(self):
+        self.operator.init()
+        self.lifecycle.reset_mock()
+
+        self.operator.close()
+
+        self.assertEqual(
+            self.lifecycle.mock_calls,
+            [
+                call.context_close(),
+                call.browser_close(),
+                call.stop(),
+            ],
+        )
+
+    def test_close_is_idempotent(self):
+        self.operator.init()
+        self.operator.close()
+
+        self.lifecycle.reset_mock()
+
+        self.operator.close()
+
+        self.assertEqual(self.lifecycle.mock_calls, [])
+
+    def test_close_continues_after_context_close_failure(self):
+        self.operator.init()
+        self.context.close.side_effect = Exception("context close error")
+
+        self.lifecycle.reset_mock()
+
+        with self.assertRaises(Exception):
+            self.operator.close()
+
+        self.assertEqual(
+            self.lifecycle.mock_calls,
+            [
+                call.context_close(),
+                call.browser_close(),
+                call.stop(),
+            ],
+        )
+
+    def test_init_failure_during_playwright_start(self):
+        self.manager.start.side_effect = Exception("start error")
+
+        with self.assertRaises(RuntimeError):
+            self.operator.init()
+
+    def test_init_failure_during_browser_launch(self):
+        self.playwright.chromium.launch.side_effect = Exception(
+            "launch error"
+        )
+
+        with self.assertRaises(RuntimeError):
+            self.operator.init()
+
+        self.playwright.stop.assert_called_once()
+
+    def test_init_failure_during_context_creation(self):
+        self.browser.new_context.side_effect = Exception(
+            "context error"
+        )
+
+        with self.assertRaises(RuntimeError):
+            self.operator.init()
+
+        self.browser.close.assert_called_once()
+        self.playwright.stop.assert_called_once()
+
+    def test_init_failure_during_page_creation(self):
+        self.context.new_page.side_effect = Exception("page error")
+
+        with self.assertRaises(RuntimeError):
+            self.operator.init()
+
+        self.context.close.assert_called_once()
+        self.browser.close.assert_called_once()
+        self.playwright.stop.assert_called_once()
+
+    def test_context_manager_initializes_and_closes(self):
+        with self.operator as operator:
+            self.assertIs(operator, self.operator)
+            self.assertIsNotNone(self.operator.page)
+
+        self.assertIsNone(self.operator.page)
+        self.context.close.assert_called_once()
+        self.browser.close.assert_called_once()
+        self.playwright.stop.assert_called_once()
+
+    def test_context_manager_closes_after_body_exception(self):
+        with self.assertRaises(ValueError):
+            with self.operator:
+                raise ValueError("body error")
+
+        self.context.close.assert_called_once()
+        self.browser.close.assert_called_once()
+        self.playwright.stop.assert_called_once()
+
+    def test_context_manager_preserves_body_exception_if_cleanup_fails(self):
+        self.context.close.side_effect = Exception("cleanup error")
+
+        with self.assertRaisesRegex(ValueError, "body error"):
+            with self.operator:
+                raise ValueError("body error")
+
+        self.browser.close.assert_called_once()
+        self.playwright.stop.assert_called_once()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
