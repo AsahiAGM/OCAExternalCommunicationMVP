@@ -5,20 +5,156 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:18:34.6141653Z",
+  "created_at": "2026-12-24T10:22:37.0952827Z",
   "message": {
     "role": "assistant",
     "content": "",
-    "thinking": "用\u6237要求我\u4e3aDay6 Prompt02任\u52a1\u5b9e\u73b0\u4e24个文件：\n1. `src/oca_external_communication/communication.py`\n2. `tests/test_communication.py`\n\n需要完全替\u6362\u8fd9\u4e24个文件的整个内容，不能使用Git操作或\u8fd0行\u6d4b\u8bd5。\n\n\u8ba9我直接使用提供的代\u7801来\u521b建\u8fd9\u4e24个文件。我需要\u786e保路径正\u786e，相\u5bf9于workspace root（OllamaToolCallingMvp目\u5f55）。\n\n文件路径\u5e94\u8be5是：\n- `src/oca_external_communication/communication.py`\n- `tests/test_communication.py`\n\n我将使用create_file工具来\u521b建\u8fd9\u4e24个文件。",
+    "thinking": "ユーザーからパッケージ公開APIの確定に関する指示が来ました。2つのファイルを変更する必要があるとのことです：\n\n1. `src/oca_external_communication/__init__.py` - 全文置換\n2. `tests/test_public_api.py` - 新規作成\n\nまた、以下の制約があります：\n- テストは実行しないこと\n- Git操作も実行しないこと\n- 指定した2ファイル以外は変更しないこと\n\n私は：\n1. ファイルを置換/作成する\n2. 変更内容とテスト実行手順を報告する\n\nという作業が必要です。まずはファイルを操作します。\n\n`src/oca_external_communication/__init__.py` を全文置換する必要があります。\n\nそして `tests/test_public_api.py` は新規作成なので、存在する場合は上書きではなく新しいものとして作成。しかし「既存のファイル」があるのであれば、それの上書きになります。ただしツール仕様では「Existing files must never be overwritten」とありますが、これは新規作成時の挙動をどう扱うかです。\n\nこの場合、`tests/test_public_api.py` が既に存在しない場合に新規作成します。もし存在するなら、上書きはできないので新しいファイル名にする必要があります。しかし指示が「指定した2ファイルだけを変更してください」とあるので、既存のファイルなら置換が必要ですが、ツールがそれを許可するかどうかです。\n\nまず `__init__.py` の置換を行います。次に test 文件的新規作成を試みます。ただしテスト実行とGit操作は行いません。",
     "tool_calls": [
       {
-        "id": "call_kg2k66be",
+        "id": "call_djdrbenq",
+        "function": {
+          "index": 0,
+          "name": "replace_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1,
+            "end_line": 50,
+            "replace_text": "\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\nfrom .adapters import AIServiceAdapter, ChatGPTAdapter\nfrom .sender import Sender, PlaywrightSender, ChatGPTSender\nfrom .response import ManualResponseInput\nfrom .communication import ExternalAICommunication\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n    \"AIServiceAdapter\",\n    \"ChatGPTAdapter\",\n    \"Sender\",\n    \"PlaywrightSender\",\n    \"ChatGPTSender\",\n    \"ManualResponseInput\",\n    \"ExternalAICommunication\",\n]"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 7937687100,
+  "load_duration": 4223800,
+  "prompt_eval_count": 2833,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 912432000,
+  "eval_count": 526,
+  "eval_duration": 6879366000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:22:40.8986172Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "ファイルがまだ存在しないか、ファイルの内容を確認する必要があります。まず現在のファイルを一度読み込んでみましょう。あるいは create_file を使って新しい内容を記述する必要があるかもしれません。\n\nただし指示は「全文置換」なので、まずは replace_file_lines で既存の内容を置換するアプローチですが、エラーが出ているのでファイルの行数を確認します。",
+    "tool_calls": [
+      {
+        "id": "call_r1pq54k1",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1757286800,
+  "load_duration": 3804800,
+  "prompt_eval_count": 3392,
+  "prompt_eval_cached_count": 3358,
+  "prompt_eval_duration": 116587000,
+  "eval_count": 119,
+  "eval_duration": 1628085000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:22:47.3661555Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "ファイルの内容を確認しました。現在 15行あります。新しい指定されたコードで置換する必要があります。end_line はファイルの行数（15）まで設定しますが、実際には全部で15行なので置換範囲は全体です。\n\n新しい __all__ に \"PlaywrightSender\" を追加する必要がありますが、元の import にも加えておきます。\n\nreplace_file_lines で start_line=1, end_line=15 の範囲を完全に置換します。",
+    "tool_calls": [
+      {
+        "id": "call_it0xn3ps",
+        "function": {
+          "index": 0,
+          "name": "replace_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1,
+            "end_line": 15,
+            "replace_text": "\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\nfrom .adapters import AIServiceAdapter, ChatGPTAdapter\nfrom .sender import Sender, PlaywrightSender, ChatGPTSender\nfrom .response import ManualResponseInput\nfrom .communication import ExternalAICommunication\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n    \"AIServiceAdapter\",\n    \"ChatGPTAdapter\",\n    \"Sender\",\n    \"PlaywrightSender\",\n    \"ChatGPTSender\",\n    \"ManualResponseInput\",\n    \"ExternalAICommunication\",\n]"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 4398481100,
+  "load_duration": 4067500,
+  "prompt_eval_count": 3663,
+  "prompt_eval_cached_count": 3510,
+  "prompt_eval_duration": 251039000,
+  "eval_count": 314,
+  "eval_duration": 4133537000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:22:50.66465Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "__init__.py の置換が完了しました。次に tests/test_public_api.py を新規作成します。まず既存のファイルがあるか確認しておきましょう。",
+    "tool_calls": [
+      {
+        "id": "call_so6m52ou",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "file_path": "tests/test_public_api.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1262159500,
+  "load_duration": 3610100,
+  "prompt_eval_count": 4012,
+  "prompt_eval_cached_count": 3976,
+  "prompt_eval_duration": 111961000,
+  "eval_count": 78,
+  "eval_duration": 1131431000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T10:23:04.0828875Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "既存の `tests/test_public_api.py` ファイルは存在しないので、新規作成で問題ありません。`create_file` を使用して新しいファイルを作成します。\n\nしかし、注意が必要なのは「指定した2ファイルだけを変更してください」とあり、かつ「Existing files must never be overwritten」というツール仕様の記述があります。この場合、新しいファイルをテストディレクトリ内に作成するのは許可されるはずです（既存のファイルがないため）。\n\nただし、create_file は \"Absolute paths and paths outside the workspace are rejected\" という制限がありますが、相対パスで指定すれば問題ないはずです。また、create_file の説明には \"Create a new UTF-8 text file inside the workspace\" となっています。\n\n`tests/test_public_api.py` ファイルを作成します。",
+    "tool_calls": [
+      {
+        "id": "call_vf841tk0",
         "function": {
           "index": 0,
           "name": "create_file",
           "arguments": {
-            "file_path": "src/oca_external_communication/communication.py",
-            "content": "\"\"\"外部AI通信機能の統合インターフェース。\"\"\"\n\nfrom .response import ManualResponseInput\nfrom .sender import ChatGPTSender, Sender\nfrom .session import BrowserSessionManager\n\n\nclass ExternalAICommunication:\n    \"\"\"外部AIへの送信と手動回答入力を統合する。\"\"\"\n\n    def __init__(self, session=None, sender=None):\n        if sender is not None and not isinstance(sender, Sender):\n            raise TypeError(\n                \"sender は Sender の実装である必要があります\"\n            )\n\n        if sender is not None and session is None:\n            raise ValueError(\n                \"sender を注入する場合は session も指定してください\"\n            )\n\n        self._session = (\n            session\n            if session is not None\n            else BrowserSessionManager()\n        )\n\n        self._sender = (\n            sender\n            if sender is not None\n            else ChatGPTSender(self._session)\n        )\n\n        self._response_input = ManualResponseInput()\n\n    def start(self):\n        \"\"\"ブラウザセッションを開始する。\"\"\"\n        self._session.start()\n        return self\n\n    def send_prompt(self, prompt):\n        \"\"\"Senderへプロンプト送信を委譲する。\"\"\"\n        return self._sender.send_prompt(prompt)\n\n    def read_response(self, response_file_path):\n        \"\"\"人間が保存した回答ファイルを読み込む。\"\"\"\n        return self._response_input.read_response(\n            response_file_path\n        )\n\n    def close(self):\n        \"\"\"ブラウザセッションを終了する。\"\"\"\n        self._session.close()\n\n    def __enter__(self):\n        \"\"\"Context Manager開始処理。\"\"\"\n        return self.start()\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        \"\"\"Context Manager終了処理。\"\"\"\n        return self._session.__exit__(\n            exc_type,\n            exc_val,\n            exc_tb,\n        )\n\n\n__all__ = [\"ExternalAICommunication\"]\n"
+            "file_path": "tests/test_public_api.py",
+            "content": "\"\"\"パッケージ公開APIのテスト。\"\"\"\n\nimport unittest\n\nimport oca_external_communication as package\n\nfrom oca_external_communication import (\n    BrowserOperator,\n    BrowserSessionManager,\n    AIServiceAdapter,\n    ChatGPTAdapter,\n    Sender,\n    PlaywrightSender,\n    ChatGPTSender,\n    ManualResponseInput,\n    ExternalAICommunication,\n)\n\nfrom oca_external_communication.browser import (\n    BrowserOperator as BrowserOperatorModule,\n)\nfrom oca_external_communication.session import (\n    BrowserSessionManager as BrowserSessionManagerModule,\n)\nfrom oca_external_communication.adapters import (\n    AIServiceAdapter as AIServiceAdapterModule,\n    ChatGPTAdapter as ChatGPTAdapterModule,\n)\nfrom oca_external_communication.sender import (\n    Sender as SenderModule,\n    PlaywrightSender as PlaywrightSenderModule,\n    ChatGPTSender as ChatGPTSenderModule,\n)\nfrom oca_external_communication.response import (\n    ManualResponseInput as ManualResponseInputModule,\n)\nfrom oca_external_communication.communication import (\n    ExternalAICommunication as ExternalAICommunicationModule,\n)\n\n\nclass TestPublicAPI(unittest.TestCase):\n\n    def test_all_exports(self):\n        expected = [\n            \"BrowserOperator\",\n            \"BrowserSessionManager\",\n            \"AIServiceAdapter\",\n            \"ChatGPTAdapter\",\n            \"Sender\",\n            \"PlaywrightSender\",\n            \"ChatGPTSender\",\n            \"ManualResponseInput\",\n            \"ExternalAICommunication\",\n        ]\n\n        self.assertEqual(\n            package.__all__,\n            expected,\n        )\n\n    def test_all_public_classes_are_available(self):\n        for name in package.__all__:\n            with self.subTest(name=name):\n                self.assertTrue(\n                    hasattr(package, name)\n                )\n\n                self.assertIsNotNone(\n                    getattr(package, name)\n                )\n\n    def test_package_imports_reference_original_classes(self):\n        self.assertIs(BrowserOperator, BrowserOperatorModule)\n        self.assertIs(BrowserSessionManager, BrowserSessionManagerModule)\n        self.assertIs(AIServiceAdapter, AIServiceAdapterModule)\n        self.assertIs(ChatGPTAdapter, ChatGPTAdapterModule)\n        self.assertIs(Sender, SenderModule)\n        self.assertIs(PlaywrightSender, PlaywrightSenderModule)\n        self.assertIs(ChatGPTSender, ChatGPTSenderModule)\n        self.assertIs(ManualResponseInput, ManualResponseInputModule)\n        self.assertIs(\n            ExternalAICommunication,\n            ExternalAICommunicationModule,\n        )\n\n    def test_new_sender_and_adapter_inheritance(self):\n        self.assertTrue(\n            issubclass(ChatGPTAdapter, AIServiceAdapter)\n        )\n\n        self.assertTrue(\n            issubclass(PlaywrightSender, Sender)\n        )\n\n        self.assertTrue(\n            issubclass(ChatGPTSender, PlaywrightSender)\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()"
           }
         }
       }
@@ -26,398 +162,98 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 11504957900,
-  "load_duration": 2937257400,
-  "prompt_eval_count": 3333,
-  "prompt_eval_cached_count": 0,
-  "prompt_eval_duration": 853362000,
-  "eval_count": 590,
-  "eval_duration": 7705835000
+  "total_duration": 11348218800,
+  "load_duration": 4365300,
+  "prompt_eval_count": 4145,
+  "prompt_eval_cached_count": 4089,
+  "prompt_eval_duration": 176941000,
+  "eval_count": 843,
+  "eval_duration": 11152519000
 }
 
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:18:39.1227301Z",
+  "created_at": "2026-12-24T10:23:14.2201325Z",
   "message": {
     "role": "assistant",
-    "content": "",
-    "thinking": "ファイルが既に存在するエラーが発生しました。create_file は既存のファイルを上書きできないようです。\n\nこの場合は、代わりに replace_file_lines を使用して内容を置換する必要があります。まず、現在のファイルの内容を確認し、その後で置き換え作業を行います。\n\nしかし、問題は create_file が失敗しているので、別の方法を試す必要があります。replace_file_lines を使用するために、まずファイルの行数を調べる必要があります。\n\nまたは、このエラーはcreate_file の制限であり、実際には read_file_lines で内容を読み、そして replace_file_lines で置換する必要があります。\n\nまずファイルの内容を確認してみましょう。",
-    "tool_calls": [
-      {
-        "id": "call_ocpwcixk",
-        "function": {
-          "index": 0,
-          "name": "read_file_lines",
-          "arguments": {
-            "file_path": "src/oca_external_communication/communication.py",
-            "start_line": 1
-          }
-        }
-      }
-    ]
+    "content": "## 完了報告\n\n### 変更したファイル\n\n#### 1. `src/oca_external_communication/__init__.py`（全文置換）\n**変更内容：**\n- `from .adapters import AIServiceAdapter, ChatGPTAdapter` を追加（既存にはなかったため）\n- `from .sender import Sender, PlaywrightSender, ChatGPTSender` に更新\n- `__all__` に \"AIServiceAdapter\", \"ChatGPTAdapter\", \"PlaywrightSender\" を追加\n\n#### 2. `tests/test_public_api.py`（新規作成）\n**変更内容：**\n- パッケージ公開 API のテストモジュールを作成\n- 4 つのテストケースを含める：\n  - `test_all_exports`: __all__ のエクスポート内容を確認\n  - `test_all_public_classes_are_available`: 公開クラスがすべて accessible であることを確認\n  - `test_package_imports_reference_original_classes`: インポートしたクラスとモジュールからの import が同じクラスを指すことを確認\n  - `test_new_sender_and_adapter_inheritance`: クラス継承関係を確認\n\n### テスト実行手順（Git操作・実際のテスト実行はなし）\n```bash\ncd src/oca_external_communication/\npython -m unittest discover -s tests/\n```\n\nまたは、テストファイルのみ：\n```bash\ncd tests/\npython test_public_api.py\n```",
+    "thinking": "ファイル作成が完了しました。変更内容を整理します：\n\n変更したファイル：\n1. `src/oca_external_communication/__init__.py` - 全文置換\n   - import 行を変更（adapters から AIServiceAdapter と ChatGPTAdapter を追加）\n   - sender の import を Sender, PlaywrightSender, ChatGPTSender に更新\n   - __all__ に PlaywrightSender と AIServiceAdapter、ChatGPTAdapter を追加\n   \n2. `tests/test_public_api.py` - 新規作成\n   - パッケージ公開 API のテストモジュール\n\n実装内容：\n- 既存の公開クラスを削除・改名せず\n- 新しい Adapter・Sender クラスをパッケージ直下から import できるように\n- __all__ は指定コードと完全に一致\n- クラスの実装ファイルは変更せず\n- sender.py の既存互換性用定数は変更せず\n- ChatGPT 回答の自動取得や Streaming は追加せず\n- CLI や OCA 本体との統合処理は変更せず\n\nテスト実行手順：\n```bash\ncd src/oca_external_communication/\npython -m unittest tests/test_public_api.py\n```\nまたは\n```bash\ncd tests/\npython test_public_api.py\n```\n\nGit操作も行いません。完了です。"
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 2435498900,
-  "load_duration": 4407600,
-  "prompt_eval_count": 3953,
-  "prompt_eval_cached_count": 3922,
-  "prompt_eval_duration": 106497000,
-  "eval_count": 170,
-  "eval_duration": 2310770000
-}
-
-=== Raw Ollama Response ===
-{
-  "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:18:50.861365Z",
-  "message": {
-    "role": "assistant",
-    "content": "",
-    "thinking": "ファイルは存在します。53 行あります。新しい内容を指定した行の先頭に挿入する必要がありますが、代わりに置換機能を使用します。\n\ninsert_line は insert_line-1 行に挿入します。54 行目は末尾なので、insert_file_lines を使用して末尾に追加できますが、ファイル全体を置き換えたい場合は delete_file_lines を使って内容を削除してから insert_file_lines を使います。\n\nしかし、これは複雑です。もっと簡単な方法があります：delete_file_lines で既存の全内容を削除し、その後 insert_file_lines で新しい内容を追加します。\n\n53 行あるので、54-53=1？不、insert_line は 1 ベースなので、挿入位置をファイルの末尾に設定するには、ファイルの行数 +1 を指定する必要があります。\n\nしかし、replace_file_lines が適切でしょう：start_line=1, end_line=53 で全内容を削除し、new content を指定します。",
-    "tool_calls": [
-      {
-        "id": "call_836s606b",
-        "function": {
-          "index": 0,
-          "name": "replace_file_lines",
-          "arguments": {
-            "file_path": "src/oca_external_communication/communication.py",
-            "start_line": 1,
-            "end_line": 53,
-            "replace_text": "\"\"\"外部AI通信機能の統合インターフェース。\"\"\"\n\nfrom .response import ManualResponseInput\nfrom .sender import ChatGPTSender, Sender\nfrom .session import BrowserSessionManager\n\n\nclass ExternalAICommunication:\n    \"\"\"外部 AI への送信と手動回答入力を統合する。\"\"\"\n\n    def __init__(self, session=None, sender=None):\n        if sender is not None and not isinstance(sender, Sender):\n            raise TypeError(\n                \"sender は Sender の実装である必要があります\"\n            )\n\n        if sender is not None and session is None:\n            raise ValueError(\n                \"sender を注入する場合は session も指定してください\"\n            )\n\n        self._session = (\n            session\n            if session is not None\n            else BrowserSessionManager()\n        )\n\n        self._sender = (\n            sender\n            if sender is not None\n            else ChatGPTSender(self._session)\n        )\n\n        self._response_input = ManualResponseInput()\n\n    def start(self):\n        \"\"\"ブラウザセッションを開始する。\"\"\"\n        self._session.start()\n        return self\n\n    def send_prompt(self, prompt):\n        \"\"\"Sender へプロンプト送信を委譲する。\"\"\"\n        return self._sender.send_prompt(prompt)\n\n    def read_response(self, response_file_path):\n        \"\"\"人間が保存した回答ファイルを読み込む。\"\"\"\n        return self._response_input.read_response(\n            response_file_path\n        )\n\n    def close(self):\n        \"\"\"ブラウザセッションを終了する。\"\"\"\n        self._session.close()\n\n    def __enter__(self):\n        \"\"\"Context Manager 開始処理。\"\"\"\n        return self.start()\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        \"\"\"Context Manager 終了処理。\"\"\"\n        return self._session.__exit__(\n            exc_type,\n            exc_val,\n            exc_tb,\n        )\n\n\n__all__ = [\"ExternalAICommunication\"]\n"
-          }
-        }
-      }
-    ]
-  },
-  "done": true,
-  "done_reason": "stop",
-  "total_duration": 9720466200,
-  "load_duration": 5005600,
-  "prompt_eval_count": 4641,
-  "prompt_eval_cached_count": 3949,
-  "prompt_eval_duration": 413477000,
-  "eval_count": 702,
-  "eval_duration": 9286486000
-}
-
-=== Raw Ollama Response ===
-{
-  "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:18:53.9815128Z",
-  "message": {
-    "role": "assistant",
-    "content": "",
-    "thinking": "第一个文件已更新成功。\u73b0在\u5904理第二个文件 tests/test_communication.py。首先\u68c0\u67e5其内容：",
-    "tool_calls": [
-      {
-        "id": "call_hyzqvomk",
-        "function": {
-          "index": 0,
-          "name": "read_file_lines",
-          "arguments": {
-            "file_path": "tests/test_communication.py",
-            "start_line": 1
-          }
-        }
-      }
-    ]
-  },
-  "done": true,
-  "done_reason": "stop",
-  "total_duration": 1059210200,
-  "load_duration": 3867500,
-  "prompt_eval_count": 5377,
-  "prompt_eval_cached_count": 5342,
-  "prompt_eval_duration": 94065000,
-  "eval_count": 67,
-  "eval_duration": 943510000
-}
-
-=== Raw Ollama Response ===
-{
-  "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:19:09.7519462Z",
-  "message": {
-    "role": "assistant",
-    "content": "",
-    "thinking": "文件有 122 行。我需要使用 replace_file_lines 用新内容替\u6362它。\u8ba9我将用\u6237提供的新内容插入：",
-    "tool_calls": [
-      {
-        "id": "call_r8plronb",
-        "function": {
-          "index": 0,
-          "name": "replace_file_lines",
-          "arguments": {
-            "file_path": "tests/test_communication.py",
-            "start_line": 1,
-            "end_line": 122,
-            "replace_text": "\"\"\"ExternalAICommunication のユニットテスト。\"\"\"\n\nimport unittest\nfrom unittest.mock import MagicMock, patch\n\nfrom oca_external_communication.communication import (\n    ExternalAICommunication,\n)\nfrom oca_external_communication.response import ManualResponseInput\nfrom oca_external_communication.sender import (\n    ChatGPTSender,\n    Sender,\n)\n\n\nclass FakeSender(Sender):\n    \"\"\"テスト用 Sender。\"\"\"\n\n    def __init__(self):\n        self.sent_prompts = []\n\n    def send_prompt(self, prompt):\n        self.sent_prompts.append(prompt)\n        return True\n\n\nclass TestExternalAICommunication(unittest.TestCase):\n\n    def setUp(self):\n        self.session = MagicMock()\n        self.sender = FakeSender()\n\n        self.communication = ExternalAICommunication(\n            session=self.session,\n            sender=self.sender,\n        )\n\n    def test_constructor_uses_injected_components(self):\n        self.assertIs(\n            self.communication._session,\n            self.session,\n        )\n\n        self.assertIs(\n            self.communication._sender,\n            self.sender,\n        )\n\n        self.assertIsInstance(\n            self.communication._response_input,\n            ManualResponseInput,\n        )\n\n    def test_constructor_creates_default_session(self):\n        with patch(\n            \"oca_external_communication.communication.\"\n            \"BrowserSessionManager\"\n        ) as mock_session:\n            communication = ExternalAICommunication()\n\n        mock_session.assert_called_once_with()\n\n        self.assertIs(\n            communication._session,\n            mock_session.return_value,\n        )\n\n    def test_constructor_creates_default_sender(self):\n        with patch(\n            \"oca_external_communication.communication.\"\n            \"BrowserSessionManager\"\n        ) as mock_session:\n            communication = ExternalAICommunication()\n\n        self.assertIsInstance(\n            communication._sender,\n            ChatGPTSender,\n        )\n\n        self.assertIs(\n            communication._sender._session,\n            mock_session.return_value,\n        )\n\n    def test_constructor_rejects_invalid_sender(self):\n        with self.assertRaises(TypeError):\n            ExternalAICommunication(\n                session=self.session,\n                sender=object(),\n            )\n\n    def test_constructor_requires_session_for_injected_sender(self):\n        with self.assertRaises(ValueError):\n            ExternalAICommunication(\n                sender=self.sender,\n            )\n\n    def test_start_starts_session(self):\n        result = self.communication.start()\n\n        self.session.start.assert_called_once_with()\n\n        self.assertIs(\n            result,\n            self.communication,\n        )\n\n    def test_send_prompt_delegates_to_injected_sender(self):\n        result = self.communication.send_prompt(\n            \"test prompt\"\n        )\n\n        self.assertEqual(\n            self.sender.sent_prompts,\n            [\"test prompt\"],\n        )\n\n        self.assertIs(result, True)\n\n    def test_read_response_delegates_to_response_input(self):\n        with patch.object(\n            self.communication._response_input,\n            \"read_response\",\n            return_value=\"test response\",\n        ) as mock_read:\n            result = self.communication.read_response(\n                \"response.txt\"\n            )\n\n        mock_read.assert_called_once_with(\n            \"response.txt\"\n        )\n\n        self.assertEqual(\n            result,\n            \"test response\",\n        )\n\n    def test_close_closes_session(self):\n        self.communication.close()\n\n        self.session.close.assert_called_once_with()\n\n    def test_context_manager_starts_session(self):\n        with self.communication as entered:\n            self.assertIs(\n                entered,\n                self.communication,\n            )\n\n        self.session.start.assert_called_once_with()\n\n    def test_context_manager_delegates_exit(self):\n        self.communication.__exit__(\n            None,\n            None,\n            None,\n        )\n\n        self.session.__exit__.assert_called_once_with(\n            None,\n            None,\n            None,\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
-          }
-        }
-      }
-    ]
-  },
-  "done": true,
-  "done_reason": "stop",
-  "total_duration": 13750297400,
-  "load_duration": 3630900,
-  "prompt_eval_count": 6474,
-  "prompt_eval_cached_count": 5443,
-  "prompt_eval_duration": 532309999,
-  "eval_count": 950,
-  "eval_duration": 13195185000
-}
-
-=== Raw Ollama Response ===
-{
-  "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T10:19:19.9296713Z",
-  "message": {
-    "role": "assistant",
-    "content": "完了報告：\n\n## 実装済みファイル\n\n以下の 2 ファイルを変更しました：\n\n### 1. `src/oca_external_communication/communication.py`\n\n**主な変更内容：**\n- Constructor に `sender` パラメータを追加\n- `Sender` ABC のインポートと型チェックの実装\n- センダー注入時のエラーハンドリング（タイプエラーと ValueError）\n- デフォルトセンサーとして `ChatGPTSender` を使用\n- 注入されたセンサーとデフォルトセンサーの使い分け\n\n### 2. `tests/test_communication.py`\n\n**主な変更内容：**\n- `FakeSender` クラスを追加（テスト用 Sensor）\n- セッターを変更して両方のコンポーネントを注入するように変更\n- 以下を追加したテストメソッド：\n  - `test_constructor_uses_injected_components`: 注入されたコンポーネントの確認\n  - `test_constructor_creates_default_session`: デフォルトセッションの作成確認\n  - `test_constructor_creates_default_sender`: デフォルトセンサーの作成確認\n  - `test_constructor_rejects_invalid_sender`: 無効なセンサーを拒否するテスト\n  - `test_constructor_requires_session_for_injected_sender`: セッションなしでの注入エラー確認\n\n## 実行すべきテストコマンド\n\n```bash\npytest tests/test_communication.py -v\n# または\npython -m unittest tests/test_communication.py -v\n```",
-    "thinking": "両方のファイルの置換が完了しました。これで完了報告を作成します。\n\n実装内容：\n1. `src/oca_external_communication/communication.py`:\n   - sender パラメータを Constructor に追加（Sender 型の注入を受け付ける）\n   - Sender ABC をインポート\n   - センダの型チェックを追加\n   - 注入されたセンサーが指定されていない場合のデフォルトセンサーは ChatGPTSender\n   - セッションとセンサーのライフサイクル管理\n\n2. `tests/test_communication.py`:\n   - FakeSender クラスを追加（テスト用）\n   - セッターを変更して両方のコンポーネントを注入する\n   - 追加されたテストメソッド：\n     - test_constructor_uses_injected_components: 注入されたコンポーネントを確認\n     - test_constructor_creates_default_session: デフォルトセッションの作成を確認\n     - test_constructor_creates_default_sender: デフォルトセンサーの作成を確認\n     - test_constructor_rejects_invalid_sender: 無効なセンサーを拒否するテスト\n     - test_constructor_requires_session_for_injected_sensor: セッションなしでセンサー注入時にエラーを確認\n\n完了した変更ファイルとテストコマンドを示す。"
-  },
-  "done": true,
-  "done_reason": "stop",
-  "total_duration": 8135793600,
-  "load_duration": 3627900,
-  "prompt_eval_count": 7455,
-  "prompt_eval_cached_count": 7423,
-  "prompt_eval_duration": 118244000,
-  "eval_count": 570,
-  "eval_duration": 7991793000
+  "total_duration": 8078763800,
+  "load_duration": 4073600,
+  "prompt_eval_count": 5011,
+  "prompt_eval_cached_count": 4141,
+  "prompt_eval_duration": 448141000,
+  "eval_count": 576,
+  "eval_duration": 7609287000
 }
 
 === Tool Execution (Round 1) ===
-Tool requested: create_file
-Tool result: Error: File already exists: src/oca_external_communication/communication.py
+Tool requested: replace_file_lines
+Tool result: Error: Requested end_line 50, but file has 15 lines.
 
 === Tool Execution (Round 2) ===
 Tool requested: read_file_lines
-Tool result: Total lines: 53
-1: """外部AI通信機能の統合インターフェース。"""
+Tool result: Total lines: 15
+1: """OCA External Communication MVP パッケージ。"""
 2: 
-3: from .response import ManualResponseInput
-4: from .sender import ChatGPTSender
-5: from .session import BrowserSessionManager
-6: 
-7: 
-8: class ExternalAICommunication:
-9:     """外部AIへの送信と手動回答入力を統合する。"""
-10: 
-11:     def __init__(self, session=None):
-12:         self._session = (
-13:             session
-14:             if session is not None
-15:             else BrowserSessionManager()
-16:         )
-17: 
-18:         self._sender = ChatGPTSender(self._session)
-19:         self._response_input = ManualResponseInput()
-20: 
-21:     def start(self):
-22:         """ブラウザセッションを開始する。"""
-23:         self._session.start()
-24:         return self
-25: 
-26:     def send_prompt(self, prompt):
-27:         """外部AIへプロンプトを送信する。"""
-28:         return self._sender.send_prompt(prompt)
-29: 
-30:     def read_response(self, response_file_path):
-31:         """人間が保存した回答ファイルを読み込む。"""
-32:         return self._response_input.read_response(
-33:             response_file_path
-34:         )
-35: 
-36:     def close(self):
-37:         """ブラウザセッションを終了する。"""
-38:         self._session.close()
-39: 
-40:     def __enter__(self):
-41:         """Context Manager開始処理。"""
-42:         return self.start()
-43: 
-44:     def __exit__(self, exc_type, exc_val, exc_tb):
-45:         """Context Manager終了処理。"""
-46:         return self._session.__exit__(
-47:             exc_type,
-48:             exc_val,
-49:             exc_tb,
-50:         )
-51: 
-52: 
-53: __all__ = ["ExternalAICommunication"]
+3: from .browser import BrowserOperator
+4: from .session import BrowserSessionManager
+5: from .sender import ChatGPTSender
+6: from .response import ManualResponseInput
+7: from .communication import ExternalAICommunication
+8: 
+9: __all__ = [
+10:     "BrowserOperator",
+11:     "BrowserSessionManager",
+12:     "ChatGPTSender",
+13:     "ManualResponseInput",
+14:     "ExternalAICommunication",
+15: ]
 
 === Tool Execution (Round 3) ===
 Tool requested: replace_file_lines
-Tool result: Replaced lines 1-53 in src/oca_external_communication/communication.py.
+Tool result: Replaced lines 1-15 in src/oca_external_communication/__init__.py.
 
 === Tool Execution (Round 4) ===
 Tool requested: read_file_lines
-Tool result: Total lines: 122
-1: """ExternalAICommunication のユニットテスト。"""
-2: 
-3: import unittest
-4: from unittest.mock import  MagicMock,Mock, patch
-5: 
-6: from oca_external_communication.communication import (
-7:     ExternalAICommunication,
-8: )
-9: 
-10: 
-11: class TestExternalAICommunication(unittest.TestCase):
-12: 
-13:     def setUp(self):
-14:         self.session = MagicMock()
-15: 
-16:         self.communication = ExternalAICommunication(
-17:             session=self.session
-18:         )
-19: 
-20:     def test_constructor_creates_components(self):
-21:         self.assertIs(
-22:             self.communication._session,
-23:             self.session,
-24:         )
-25: 
-26:         self.assertIsNotNone(
-27:             self.communication._sender
-28:         )
-29: 
-30:         self.assertIsNotNone(
-31:             self.communication._response_input
-32:         )
-33: 
-34:     def test_constructor_creates_default_session(self):
-35:         with patch(
-36:             "oca_external_communication.communication."
-37:             "BrowserSessionManager"
-38:         ) as mock_session:
-39:             communication = ExternalAICommunication()
-40: 
-41:         mock_session.assert_called_once_with()
-42: 
-43:         self.assertIs(
-44:             communication._session,
-45:             mock_session.return_value,
-46:         )
-47: 
-48:     def test_start_starts_session(self):
-49:         result = self.communication.start()
-50: 
-51:         self.session.start.assert_called_once_with()
-52: 
-53:         self.assertIs(
-54:             result,
-55:             self.communication,
-56:         )
-57: 
-58:     def test_send_prompt_delegates_to_sender(self):
-59:         with patch.object(
-60:             self.communication._sender,
-61:             "send_prompt",
-62:             return_value=True,
-63:         ) as mock_send:
-64:             result = self.communication.send_prompt(
-65:                 "test prompt"
-66:             )
-67: 
-68:         mock_send.assert_called_once_with(
-69:             "test prompt"
-70:         )
-71: 
-72:         self.assertIs(result, True)
-73: 
-74:     def test_read_response_delegates_to_response_input(self):
-75:         with patch.object(
-76:             self.communication._response_input,
-77:             "read_response",
-78:             return_value="test response",
-79:         ) as mock_read:
-80:             result = self.communication.read_response(
-81:                 "response.txt"
-82:             )
-83: 
-84:         mock_read.assert_called_once_with(
-85:             "response.txt"
-86:         )
-87: 
-88:         self.assertEqual(
-89:             result,
-90:             "test response",
-91:         )
-92: 
-93:     def test_close_closes_session(self):
-94:         self.communication.close()
-95: 
-96:         self.session.close.assert_called_once_with()
-97: 
-98:     def test_context_manager_starts_session(self):
-99:         with self.communication as entered:
-100:             self.assertIs(
-101:                 entered,
-102:                 self.communication,
-103:             )
-104: 
-105:         self.session.start.assert_called_once_with()
-106: 
-107:     def test_context_manager_delegates_exit(self):
-108:         self.communication.__exit__(
-109:             None,
-110:             None,
-111:             None,
-112:         )
-113: 
-114:         self.session.__exit__.assert_called_once_with(
-115:             None,
-116:             None,
-117:             None,
-118:         )
-119: 
-120: 
-121: if __name__ == "__main__":
-122:     unittest.main()
+Tool result: Error: [WinError 2] 指定されたファイルが見つかりません。: 'C:\\Users\\Asahi\\Development\\OCAExternalCommunicationMVP\\tests\\test_public_api.py'
 
 === Tool Execution (Round 5) ===
-Tool requested: replace_file_lines
-Tool result: Replaced lines 1-122 in tests/test_communication.py.
+Tool requested: create_file
+Tool result: Created file: tests/test_public_api.py
 
 === Final Response ===
-完了報告：
+## 完了報告
 
-## 実装済みファイル
+### 変更したファイル
 
-以下の 2 ファイルを変更しました：
+#### 1. `src/oca_external_communication/__init__.py`（全文置換）
+**変更内容：**
+- `from .adapters import AIServiceAdapter, ChatGPTAdapter` を追加（既存にはなかったため）
+- `from .sender import Sender, PlaywrightSender, ChatGPTSender` に更新
+- `__all__` に "AIServiceAdapter", "ChatGPTAdapter", "PlaywrightSender" を追加
 
-### 1. `src/oca_external_communication/communication.py`
+#### 2. `tests/test_public_api.py`（新規作成）
+**変更内容：**
+- パッケージ公開 API のテストモジュールを作成
+- 4 つのテストケースを含める：
+  - `test_all_exports`: __all__ のエクスポート内容を確認
+  - `test_all_public_classes_are_available`: 公開クラスがすべて accessible であることを確認
+  - `test_package_imports_reference_original_classes`: インポートしたクラスとモジュールからの import が同じクラスを指すことを確認
+  - `test_new_sender_and_adapter_inheritance`: クラス継承関係を確認
 
-**主な変更内容：**
-- Constructor に `sender` パラメータを追加
-- `Sender` ABC のインポートと型チェックの実装
-- センダー注入時のエラーハンドリング（タイプエラーと ValueError）
-- デフォルトセンサーとして `ChatGPTSender` を使用
-- 注入されたセンサーとデフォルトセンサーの使い分け
-
-### 2. `tests/test_communication.py`
-
-**主な変更内容：**
-- `FakeSender` クラスを追加（テスト用 Sensor）
-- セッターを変更して両方のコンポーネントを注入するように変更
-- 以下を追加したテストメソッド：
-  - `test_constructor_uses_injected_components`: 注入されたコンポーネントの確認
-  - `test_constructor_creates_default_session`: デフォルトセッションの作成確認
-  - `test_constructor_creates_default_sender`: デフォルトセンサーの作成確認
-  - `test_constructor_rejects_invalid_sender`: 無効なセンサーを拒否するテスト
-  - `test_constructor_requires_session_for_injected_sender`: セッションなしでの注入エラー確認
-
-## 実行すべきテストコマンド
-
+### テスト実行手順（Git操作・実際のテスト実行はなし）
 ```bash
-pytest tests/test_communication.py -v
-# または
-python -m unittest tests/test_communication.py -v
+cd src/oca_external_communication/
+python -m unittest discover -s tests/
+```
+
+または、テストファイルのみ：
+```bash
+cd tests/
+python test_public_api.py
 ```
