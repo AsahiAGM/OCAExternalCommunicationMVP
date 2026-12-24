@@ -1,150 +1,153 @@
 """Browser Session Manager for Playwright."""
 
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 
 class BrowserSessionManager:
-    """管理 Playwright 永続ブラウザセッションのクラス。"""
+    """Playwright の永続ブラウザセッションを管理する。"""
 
     def __init__(self, user_data_dir=None, headless=False):
+        self._user_data_dir = user_data_dir
+        self._headless = headless
         self._playwright = None
         self._context = None
         self._page = None
         self._started = False
-        self._user_data_dir = user_data_dir
-        self._headless = headless
 
     @property
     def sync_api(self):
-        return self._playwright.sync_api if self._playwright else None
+        """起動済みの Playwright オブジェクトを返す。"""
+        return self._playwright
 
     @property
     def context(self):
+        """Persistent BrowserContext を返す。"""
         return self._context
 
     @property
     def page(self):
+        """現在の Page を返す。"""
         return self._page
 
     def _get_user_data_dir(self):
-        """user_data_dir を取得。省略時はプロジェクトルートの .browser_profile/ を使用。"""
+        """ユーザーデータディレクトリの絶対パスを返す。"""
         if self._user_data_dir is not None:
-            return self._user_data_dir
-        
-        # session.py の配置場所を基準に解決する
-        # src/oca_external_communication/session.py から 3 ドットアップでプロジェクトルートへ
-        base_path = Path(__file__).parent.parent.parent
-        profile_path = base_path / ".browser_profile"
-        
-        return str(profile_path) if profile_path.exists() else None
+            return str(Path(self._user_data_dir).expanduser().resolve())
+
+        project_root = Path(__file__).resolve().parents[2]
+        profile_path = project_root / ".browser_profile"
+        return str(profile_path)
 
     def start(self):
         """永続ブラウザコンテキストを起動する。"""
         if self._started:
             return self
-        
-        user_data_dir = self._get_user_data_dir()
-        
+
         try:
+            user_data_dir = Path(self._get_user_data_dir())
+            user_data_dir.mkdir(parents=True, exist_ok=True)
+
             self._playwright = sync_playwright().start()
-            
-            # ユーザーデータディレクトリが存在しない場合、エラーを発生させる
-            if user_data_dir is None:
-                raise RuntimeError("user_data_dir を設定できません")
-            
-            # 永続ブラウザコンテキストを起動
+
             self._context = self._playwright.chromium.launch_persistent_context(
-                user_data_dir=user_data_dir,
-                headless=self._headless
+                user_data_dir=str(user_data_dir),
+                headless=self._headless,
             )
-            
-            # コンテキスト内に既存ページがある場合は使用し、なければ新規作成
-            if self._context.pages:
-                self._page = self._context.pages[0]
+
+            pages = self._context.pages
+            if pages:
+                self._page = pages[0]
             else:
                 self._page = self._context.new_page()
-            
+
             self._started = True
-            
             return self
-            
-        except Exception as e:
-            # 確保済みリソースを解放する
-            if self._playwright is not None:
-                try:
-                    self._playwright.stop()
-                except Exception:
-                    pass
-                self._playwright = None
-            
-            # コンテキストが存在する場合、終了する
-            if self._context is not None:
-                try:
-                    self._context.close()
-                except Exception:
-                    pass
+
+        except Exception as exc:
+            self._cleanup_after_start_failure()
+            raise RuntimeError(
+                f"ブラウザの初期化に失敗しました: {exc}"
+            ) from exc
+
+    def _cleanup_after_start_failure(self):
+        """初期化失敗時に、取得済みリソースを逆順で解放する。"""
+        if self._context is not None:
+            try:
+                self._context.close()
+            except Exception:
+                pass
+            finally:
                 self._context = None
-            
-            # 各属性を None にする
-            self._page = None
-            self._started = False
-            
-            raise RuntimeError(f"ブラウザの初期化に失敗しました: {e}")
+
+        if self._playwright is not None:
+            try:
+                self._playwright.stop()
+            except Exception:
+                pass
+            finally:
+                self._playwright = None
+
+        self._page = None
+        self._started = False
 
     def close(self):
-        """永続ブラウザセッションを終了する。"""
-        try:
-            # Persistent BrowserContext を先に終了
-            if self._context is not None:
-                try:
-                    self._context.close()
-                except Exception:
-                    pass
+        """ブラウザセッションを終了する。"""
+        errors = []
+
+        if self._context is not None:
+            try:
+                self._context.close()
+            except Exception as exc:
+                errors.append(exc)
+            finally:
                 self._context = None
-            
-            # Playwright を停止
-            if self._playwright is not None:
-                try:
-                    self._playwright.stop()
-                except Exception:
-                    pass
+
+        if self._playwright is not None:
+            try:
+                self._playwright.stop()
+            except Exception as exc:
+                errors.append(exc)
+            finally:
                 self._playwright = None
-            
-        except Exception as e:
-            raise RuntimeError(f"セッションの終了中にエラーが発生しました: {e}")
-        
-        finally:
-            # 各属性を None にする
-            self._page = None
-            self._context = None
-            self._playwright = None
-            self._started = False
+
+        self._page = None
+        self._started = False
+
+        if errors:
+            raise errors[0]
 
     def __enter__(self):
-        """コンテキストマネージャーの入口処理。"""
+        """with 文への入場時にセッションを開始する。"""
         return self.start()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        """コンテキストマネージャーの出口処理。"""
-        # 例外を抑制しない（__exit__ の戻り値で制御）
-        try:
+        """with 文からの退出時にセッションを終了する。"""
+        if exc_type is None:
             self.close()
-        except Exception:
-            pass
+        else:
+            try:
+                self.close()
+            except Exception:
+                pass
+
         return False
 
-    def is_authenticated(self, checker):
-        """セッションが認証されているかを確認する。"""
-        # セッションが初期化されていなければ RuntimeError
-        if self._context is None:
+    def is_authenticated(self, checker) -> bool:
+        """呼び出し側から渡された checker で認証状態を判定する。"""
+        if self._context is None or self._page is None:
             raise RuntimeError("セッションが初期化されていません")
-        
-        # checker が Callable でなければ TypeError
+
         if not callable(checker):
             raise TypeError("checker は Callable である必要があります")
-        
-        try:
-            return checker(self.page)
-        except Exception as e:
-            raise e
+
+        result = checker(self._page)
+
+        if not isinstance(result, bool):
+            raise TypeError("checker は bool を返す必要があります")
+
+        return result
+
+
+__all__ = ["BrowserSessionManager"]

@@ -1,3 +1,10 @@
+Unexpected error while executing Tool Call.
+Traceback (most recent call last):
+  File "C:\Users\Asahi\Development\OllamaToolCallingTest\OllamaToolCallingMvp\tools\tool_loop.py", line 64, in run_tool_call_loop
+    tool_message = execute_tool_call(tool_call)
+  File "C:\Users\Asahi\Development\OllamaToolCallingTest\OllamaToolCallingMvp\tools\dispatcher.py", line 28, in execute_tool_call
+    result = tool_spec.handler(**arguments)
+TypeError: replace_file_lines() missing 1 required positional argument: 'start_line'
 === Workspace Information ===
 Current Directory: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
 Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
@@ -5,19 +12,20 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T08:13:42.3473845Z",
+  "created_at": "2026-12-24T08:18:44.1351864Z",
   "message": {
     "role": "assistant",
-    "content": "",
-    "thinking": "用\u6237希望我修改 `schedule.md` 文件中的 Day2「ブラウザセッション管理」セクション，使用 `replace_file_lines` 函数。\n\n我需要先\u8bfb取当前文件的行数和内容，然后找到需要替\u6362的 Day2 部分的范\u56f4，最后用新的内容替\u6362它。\n\n\u8ba9我先\u8bfb取整个文件看看当前的\u7ed3\u6784：",
+    "content": "我来\u4e3a\u8fd93个文件\u5e94用指定的代\u7801\u8fdb行全文替\u6362。\u8ba9我先\u8bfb取\u6bcf个文件的当前内容，然后\u8fdb行替\u6362。",
+    "thinking": "用\u6237要求我替\u63623个文件的内容，使用指定的代\u7801。我需要：\n\n1. \u8bfb取当前\u8fd93个文件的内容\n2. 用指定的代\u7801完全替\u6362它\u4eec\n3. 不\u521b建新文件或目\u5f55\n4. 不\u8fd0行\u6d4b\u8bd5\n5. 不\u6267行Git操作\n6. 完成后\u62a5告修改的文件名和\u7f16\u8f91\u7ed3果\n\n首先，我需要\u67e5看\u8fd9些文件是否已\u7ecf存在，然后直接替\u6362它\u4eec的内容。由于用\u6237\u8bf4\"全文置換\"（完全替\u6362），我\u5e94\u8be5直接用指定的代\u7801覆盖\u73b0有内容。\n\n\u8ba9我\u5f00始：\n1. 先\u8bfb取当前文件内容（如果需要的\u8bdd）\n2. 然后用指定代\u7801替\u6362\n\n\u5b9e\u9645上，用\u6237要求我直接使用指定的代\u7801替\u6362，不需要\u67e5看\u73b0有内容。我需要直接修改\u8fd93个文件。\n\n\u8ba9我\u4e3a\u6bcf个文件\u8c03用insert_file_lines或直接使用replace_file_lines来替\u6362内容。但由于是\"全文置換\"，我\u5e94\u8be5先\u8bfb取当前行数，然后\u5220除所有内容再插入新内容，或者直接用replace替\u6362整个文件。\n\n更\u7b80\u5355的方法是：\n1. \u8bfb取文件，\u83b7取\u603b行数\n2. \u5220除所有行（从第1行到最后一行）\n3. 在最后一行之后插入新内容\n\n但\u8fd9\u6837会先\u8bfb取再修改。更直接的方式是：\n- \u8bfb取文件\u786e定\u603b行数\n- 使用delete_file_lines\u5220除所有内容\n- 使用insert_file_lines在末尾插入新内容\n\n\n- 或者用replace_file_lines一次性替\u6362整个文件内容\n\n我将使用replace_file_lines来一次性替\u6362整个文件，\u8fd9\u6837更高效且准\u786e。首先\u5904理session.py文件，\u83b7取其当前行数和\u603b行数。",
     "tool_calls": [
       {
-        "id": "call_2y7gt979",
+        "id": "call_vryci8ji",
         "function": {
           "index": 0,
           "name": "read_file_lines",
           "arguments": {
-            "file_path": "schedule.md",
+            "end_line": 1000,
+            "file_path": "src/oca_external_communication/session.py",
             "start_line": 1
           }
         }
@@ -26,34 +34,32 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 4789144400,
-  "load_duration": 2660653600,
-  "prompt_eval_count": 2589,
-  "prompt_eval_cached_count": 0,
-  "prompt_eval_duration": 685730000,
-  "eval_count": 110,
-  "eval_duration": 1433875000
+  "total_duration": 6701047300,
+  "load_duration": 4031400,
+  "prompt_eval_count": 5118,
+  "prompt_eval_cached_count": 1565,
+  "prompt_eval_duration": 943787000,
+  "eval_count": 424,
+  "eval_duration": 5602395000
 }
 
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T08:13:58.9580986Z",
+  "created_at": "2026-12-24T08:18:47.1431963Z",
   "message": {
     "role": "assistant",
-    "content": "\u73b0在我需要将 Day 2「ブラウザセッション管理」部分的内容用用\u6237提供的新内容替\u6362。根据文件\u7ed3\u6784，Day 2 从第 72 行\u5f00始到第 93 行\u7ed3束（包含注\u91ca行）。我将替\u6362\u8fd9个范\u56f4内的所有内容。",
-    "thinking": "\u73b0在我看到了文件的完整内容。我需要替\u6362 Day 2 的「ブラウザセッション管理」部分。\n\n根据文件，Day 2 从第 72 行\u5f00始：\n- 第 72 行：**Day 2：ブラウザセッション管理**\n- 到第 93 行\u7ed3束（※パスワードをプログラムに直接記述しない。）\n\n我需要替\u6362的范\u56f4是第 72 行到第 93 行（包含\u8fd9\u4e24行）。\n\n\u8ba9我使用 `replace_file_lines` 函数来替\u6362\u8fd9部分内容，使用用\u6237提供的新的 Day 2 内容。",
+    "content": "",
+    "thinking": "\u8ba9我重新\u8bfb取文件，使用正\u786e的行范\u56f4。",
     "tool_calls": [
       {
-        "id": "call_z6ktwuhk",
+        "id": "call_szcjwspb",
         "function": {
           "index": 0,
-          "name": "replace_file_lines",
+          "name": "read_file_lines",
           "arguments": {
-            "file_path": "schedule.md",
-            "start_line": 72,
-            "end_line": 93,
-            "replace_text": "**Day 2：ブラウザセッション管理**\n\n認証基盤\n\n**目的：** 初回ログイン時の認証状態を永続化し、ブラウザ再起動後も同じログイン状態を再利用できるようにする。\n\n### 実装内容\n\n- Playwright Sync API の `launch_persistent_context()` を使用する。\n- `BrowserSessionManager` クラスを `session.py` に実装する。\n- Persistent BrowserContextを使用し、通常のBrowserオブジェクトを別途管理しない。\n- デフォルトのユーザーデータディレクトリは、プロジェクトルートの `.browser_profile/` とする。\n- デフォルトディレクトリが存在しない場合は、初回起動時に自動作成する。\n- ディレクトリの解決は `session.py` の配置場所を基準とし、カレントディレクトリに依存させない。\n- `user_data_dir` を指定された場合は、そのパスを使用する。\n- 初回ログインは人間がブラウザ上で手動実行する。\n- ブラウザ終了後、保存されたプロファイルを使用して再起動できるようにする。\n- Context内の既存Pageを再利用し、存在しない場合は新規作成する。\n- 起動済みセッションに対する `start()` の再呼び出しでは、二重起動しない。\n- `close()` はBrowserContextを終了してからPlaywrightを停止する。\n- 初期化失敗時も、取得済みリソースを取得順序の逆順で解放する。\n- 終了処理では、先行するリソースの解放に失敗しても、残りのリソースの解放を試みる。\n- 終了処理の例外を不必要に握りつぶさない。\n- Context Managerを実装し、withブロック終了時にリソースを解放する。\n- withブロック内で例外が発生した場合は、その元の例外を保持する。\n- 認証状態の判定は `is_authenticated(checker)` とし、呼び出し側から渡されたcheckerにPageを渡す。\n- checkerはboolを返すものとする。特定AIサービスのDOMやセレクタをクラス内に実装しない。\n\n### テスト要件\n\n- `unittest.TestCase` を使用する。\n- `unittest.mock` でPlaywrightをMock化する。\n- 実際のChromiumを起動しない。\n- pytestに依存しない。\n- `unittest discover` で検出できるテストを作成する。\n\n以下を検証する。\n\n- コンストラクタのデフォルト値と初期状態\n- デフォルト・カスタムprofile path\n- コンストラクタでブラウザを起動しないこと\n- Persistent BrowserContextの起動引数\n- 既存Pageの再利用と新規Page作成\n- start() の戻り値と二重起動防止\n- 初期化失敗時のリソース解放順序\n- close() の解放順序と冪等性\n- Context終了失敗時もPlaywright停止を試みること\n- Context Managerの正常終了と例外処理\n- withブロック内の例外が保持されること\n- checkerへのPageの受け渡し\n- checkerのTrue・Falseの戻り値\n- 不正なcheckerの拒否\n- 未初期化状態での呼び出し\n- checker内で発生した例外の伝播\n\n### 完了条件\n\n- 初回ログイン後のプロファイルを保存できる。\n- ブラウザを終了・再起動しても保存済みセッションを利用できる。\n- セッションが無効な場合に呼び出し側で認識できる。\n- リソースの起動・終了が安全に行われる。\n- unittestで単体テストを実行できる。\n\n※パスワードをプログラムに直接記述しない。\n※認証情報を含む `.browser_profile/` をGit管理しない。"
+            "file_path": "src/oca_external_communication/session.py",
+            "start_line": 1
           }
         }
       }
@@ -61,391 +67,1207 @@ Workspace Root: C:\Users\Asahi\Development\OCAExternalCommunicationMVP
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 14582325600,
-  "load_duration": 3785100,
-  "prompt_eval_count": 6802,
-  "prompt_eval_cached_count": 2585,
-  "prompt_eval_duration": 1011563000,
-  "eval_count": 1012,
-  "eval_duration": 13545619000
+  "total_duration": 970209600,
+  "load_duration": 3628900,
+  "prompt_eval_count": 5578,
+  "prompt_eval_cached_count": 5541,
+  "prompt_eval_duration": 103163000,
+  "eval_count": 59,
+  "eval_duration": 845962000
 }
 
 === Raw Ollama Response ===
 {
   "model": "qwen3.5:9b",
-  "created_at": "2026-12-24T08:14:03.0442733Z",
+  "created_at": "2026-12-24T08:19:05.052137Z",
   "message": {
     "role": "assistant",
-    "content": "完了しました。`schedule.md` の Day2「ブラウザセッション管理」セクション（第 72-93 行）を指定された新しい内容に置き換えました。他のセクションは変更していません。",
-    "thinking": "ファイルの置換が成功しました。ユーザーは `schedule.md` の Day2 セクションを新しい内容に置き換えるよう求めていました。私が使用した範囲（72-93 行）には元の旧スケジュールの内容が含まれており、それを提供された新しい Day 2 コンテンツで置換しました。\n\n完了確認のために、変更後のファイル内容を確認しておくと良いでしょう。"
+    "content": "",
+    "thinking": "\u73b0在我已\u7ecf\u8bfb取了 session.py 的内容（150 行）。接下来我需要：\n\n1. \u5220除所有行（从第 1 到 150 行）\n2. 插入指定的新代\u7801\n\n\u8ba9我先\u5220除\u73b0有内容，然后插入新代\u7801。\n\n\u5bf9于替\u6362操作，我可以使用 replace_file_lines，它需要一个起始行和\u7ed3束行以及替\u6362文本。我会用新的代\u7801替\u6362整个文件的内容。\n\n\u73b0在\u8ba9我\u4e3a\u6bcf个文件\u6267行替\u6362：",
+    "tool_calls": [
+      {
+        "id": "call_ca238qmo",
+        "function": {
+          "index": 0,
+          "name": "replace_file_lines",
+          "arguments": {
+            "end_line": 150,
+            "file_path": "src/oca_external_communication/session.py",
+            "replace_text": "\"\"\"Browser Session Manager for Playwright.\"\"\"\n\nfrom pathlib import Path\n\nfrom playwright.sync_api import sync_playwright\n\n\nclass BrowserSessionManager:\n    \"\"\"Playwright の永続ブラウザセッションを管理する。\"\"\"\n\n    def __init__(self, user_data_dir=None, headless=False):\n        self._user_data_dir = user_data_dir\n        self._headless = headless\n        self._playwright = None\n        self._context = None\n        self._page = None\n        self._started = False\n\n    @property\n    def sync_api(self):\n        \"\"\"起動済みの Playwright オブジェクトを返す。\"\"\"\n        return self._playwright\n\n    @property\n    def context(self):\n        \"\"\"Persistent BrowserContext を返す。\"\"\"\n        return self._context\n\n    @property\n    def page(self):\n        \"\"\"現在の Page を返す。\"\"\"\n        return self._page\n\n    def _get_user_data_dir(self):\n        \"\"\"ユーザーデータディレクトリの絶対パスを返す。\"\"\"\n        if self._user_data_dir is not None:\n            return str(Path(self._user_data_dir).expanduser().resolve())\n\n        project_root = Path(__file__).resolve().parents[2]\n        profile_path = project_root / \".browser_profile\"\n        return str(profile_path)\n\n    def start(self):\n        \"\"\"永続ブラウザコンテキストを起動する。\"\"\"\n        if self._started:\n            return self\n\n        try:\n            user_data_dir = Path(self._get_user_data_dir())\n            user_data_dir.mkdir(parents=True, exist_ok=True)\n\n            self._playwright = sync_playwright().start()\n\n            self._context = self._playwright.chromium.launch_persistent_context(\n                user_data_dir=str(user_data_dir),\n                headless=self._headless,\n            )\n\n            pages = self._context.pages\n            if pages:\n                self._page = pages[0]\n            else:\n                self._page = self._context.new_page()\n\n            self._started = True\n            return self\n\n        except Exception as exc:\n            self._cleanup_after_start_failure()\n            raise RuntimeError(\n                f\"ブラウザの初期化に失敗しました: {exc}\"\n            ) from exc\n\n    def _cleanup_after_start_failure(self):\n        \"\"\"初期化失敗時に、取得済みリソースを逆順で解放する。\"\"\"\n        if self._context is not None:\n            try:\n                self._context.close()\n            except Exception:\n                pass\n            finally:\n                self._context = None\n\n        if self._playwright is not None:\n            try:\n                self._playwright.stop()\n            except Exception:\n                pass\n            finally:\n                self._playwright = None\n\n        self._page = None\n        self._started = False\n\n    def close(self):\n        \"\"\"ブラウザセッションを終了する。\"\"\"\n        errors = []\n\n        if self._context is not None:\n            try:\n                self._context.close()\n            except Exception as exc:\n                errors.append(exc)\n            finally:\n                self._context = None\n\n        if self._playwright is not None:\n            try:\n                self._playwright.stop()\n            except Exception as exc:\n                errors.append(exc)\n            finally:\n                self._playwright = None\n\n        self._page = None\n        self._started = False\n\n        if errors:\n            raise errors[0]\n\n    def __enter__(self):\n        \"\"\"with 文への入場時にセッションを開始する。\"\"\"\n        return self.start()\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        \"\"\"with 文からの退出時にセッションを終了する。\"\"\"\n        if exc_type is None:\n            self.close()\n        else:\n            try:\n                self.close()\n            except Exception:\n                pass\n\n        return False\n\n    def is_authenticated(self, checker) -> bool:\n        \"\"\"呼び出し側から渡された checker で認証状態を判定する。\"\"\"\n        if self._context is None or self._page is None:\n            raise RuntimeError(\"セッションが初期化されていません\")\n\n        if not callable(checker):\n            raise TypeError(\"checker は Callable である必要があります\")\n\n        result = checker(self._page)\n\n        if not isinstance(result, bool):\n            raise TypeError(\"checker は bool を返す必要があります\")\n\n        return result\n\n\n__all__ = [\"BrowserSessionManager\"]"
+          }
+        }
+      }
+    ]
   },
   "done": true,
   "done_reason": "stop",
-  "total_duration": 2036286600,
-  "load_duration": 4657900,
-  "prompt_eval_count": 7842,
-  "prompt_eval_cached_count": 7813,
-  "prompt_eval_duration": 128464000,
-  "eval_count": 131,
-  "eval_duration": 1878533000
+  "total_duration": 15847604800,
+  "load_duration": 3861800,
+  "prompt_eval_count": 7211,
+  "prompt_eval_cached_count": 5636,
+  "prompt_eval_duration": 590441000,
+  "eval_count": 1139,
+  "eval_duration": 15231665000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:09.4306495Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "替\u6362操作出\u73b0了\u9519\u8bef。\u8ba9我\u5c1d\u8bd5分\u6b65\u9aa4\u8fdb行：先\u8bfb取当前内容\u786e\u8ba4行数，然后逐\u6b65\u5220除再插入。\n\n\u5b9e\u9645上，我可以使用 insert_file_lines 在文件末尾追加，但更好的方法是先用 read_file_lines \u83b7取完整内容，然后用 delete \u5220除所有内容，最后用 insert 添加新内容。\n\n或者我可以\u5c1d\u8bd5使用 replace_file_lines 再次，可能第一次的\u4e34\u65f6\u9519\u8bef是网\u7edc\u95ee\u9898。\u8ba9我先\u8bfb取当前状\u6001。",
+    "tool_calls": [
+      {
+        "id": "call_h8fqz8mh",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "end_line": 1000,
+            "file_path": "src/oca_external_communication/session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 2321707100,
+  "load_duration": 3768600,
+  "prompt_eval_count": 8383,
+  "prompt_eval_cached_count": 8349,
+  "prompt_eval_duration": 121652000,
+  "eval_count": 154,
+  "eval_duration": 2172800000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:13.401112Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，文件仍然是 150 行。\u8ba9我\u5c1d\u8bd5\u5220除所有行然后插入新内容。\n\n首先\u5220除整个文件的内容（从第 1 行到最后一行），然后在末尾插入新内容。\n\n\u8ba9我先\u8bfb取完整内容\u786e\u8ba4行数，然后\u8fdb行替\u6362操作。",
+    "tool_calls": [
+      {
+        "id": "call_8ehs8xxc",
+        "function": {
+          "index": 0,
+          "name": "delete_file_lines",
+          "arguments": {
+            "end_line": 150,
+            "file_path": "src/oca_external_communication/session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1900245600,
+  "load_duration": 4366300,
+  "prompt_eval_count": 8573,
+  "prompt_eval_cached_count": 8536,
+  "prompt_eval_duration": 130050000,
+  "eval_count": 122,
+  "eval_duration": 1741761000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:30.4315702Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，文件已\u7ecf被\u5220除（\u73b0在是空的）。\u73b0在需要在新空文件之前插入内容。由于文件\u73b0在是空的（0 行），我需要在第 1 行插入新内容。\n\n\u8ba9我使用 insert_file_lines 在第 1 行插入新的代\u7801内容。",
+    "tool_calls": [
+      {
+        "id": "call_yrd4ijpi",
+        "function": {
+          "index": 0,
+          "name": "insert_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/session.py",
+            "insert_line": 1,
+            "insert_text": "\"\"\"Browser Session Manager for Playwright.\"\"\"\n\nfrom pathlib import Path\n\nfrom playwright.sync_api import sync_playwright\n\n\nclass BrowserSessionManager:\n    \"\"\"Playwright の永続ブラウザセッションを管理する。\"\"\"\n\n    def __init__(self, user_data_dir=None, headless=False):\n        self._user_data_dir = user_data_dir\n        self._headless = headless\n        self._playwright = None\n        self._context = None\n        self._page = None\n        self._started = False\n\n    @property\n    def sync_api(self):\n        \"\"\"起動済みの Playwright オブジェクトを返す。\"\"\"\n        return self._playwright\n\n    @property\n    def context(self):\n        \"\"\"Persistent BrowserContext を返す。\"\"\"\n        return self._context\n\n    @property\n    def page(self):\n        \"\"\"現在の Page を返す。\"\"\"\n        return self._page\n\n    def _get_user_data_dir(self):\n        \"\"\"ユーザーデータディレクトリの絶対パスを返す。\"\"\"\n        if self._user_data_dir is not None:\n            return str(Path(self._user_data_dir).expanduser().resolve())\n\n        project_root = Path(__file__).resolve().parents[2]\n        profile_path = project_root / \".browser_profile\"\n        return str(profile_path)\n\n    def start(self):\n        \"\"\"永続ブラウザコンテキストを起動する。\"\"\"\n        if self._started:\n            return self\n\n        try:\n            user_data_dir = Path(self._get_user_data_dir())\n            user_data_dir.mkdir(parents=True, exist_ok=True)\n\n            self._playwright = sync_playwright().start()\n\n            self._context = self._playwright.chromium.launch_persistent_context(\n                user_data_dir=str(user_data_dir),\n                headless=self._headless,\n            )\n\n            pages = self._context.pages\n            if pages:\n                self._page = pages[0]\n            else:\n                self._page = self._context.new_page()\n\n            self._started = True\n            return self\n\n        except Exception as exc:\n            self._cleanup_after_start_failure()\n            raise RuntimeError(\n                f\"ブラウザの初期化に失敗しました: {exc}\"\n            ) from exc\n\n    def _cleanup_after_start_failure(self):\n        \"\"\"初期化失敗時に、取得済みリソースを逆順で解放する。\"\"\"\n        if self._context is not None:\n            try:\n                self._context.close()\n            except Exception:\n                pass\n            finally:\n                self._context = None\n\n        if self._playwright is not None:\n            try:\n                self._playwright.stop()\n            except Exception:\n                pass\n            finally:\n                self._playwright = None\n\n        self._page = None\n        self._started = False\n\n    def close(self):\n        \"\"\"ブラウザセッションを終了する。\"\"\"\n        errors = []\n\n        if self._context is not None:\n            try:\n                self._context.close()\n            except Exception as exc:\n                errors.append(exc)\n            finally:\n                self._context = None\n\n        if self._playwright is not None:\n            try:\n                self._playwright.stop()\n            except Exception as exc:\n                errors.append(exc)\n            finally:\n                self._playwright = None\n\n        self._page = None\n        self._started = False\n\n        if errors:\n            raise errors[0]\n\n    def __enter__(self):\n        \"\"\"with 文への入場時にセッションを開始する。\"\"\"\n        return self.start()\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        \"\"\"with 文からの退出時にセッションを終了する。\"\"\"\n        if exc_type is None:\n            self.close()\n        else:\n            try:\n                self.close()\n            except Exception:\n                pass\n\n        return False\n\n    def is_authenticated(self, checker) -> bool:\n        \"\"\"呼び出し側から渡された checker で認証状態を判定する。\"\"\"\n        if self._context is None or self._page is None:\n            raise RuntimeError(\"セッションが初期化されていません\")\n\n        if not callable(checker):\n            raise TypeError(\"checker は Callable である必要があります\")\n\n        result = checker(self._page)\n\n        if not isinstance(result, bool):\n            raise TypeError(\"checker は bool を返す必要があります\")\n\n        return result\n\n\n__all__ = [\"BrowserSessionManager\"]"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 14978958400,
+  "load_duration": 4271000,
+  "prompt_eval_count": 8728,
+  "prompt_eval_cached_count": 8694,
+  "prompt_eval_duration": 130020000,
+  "eval_count": 1094,
+  "eval_duration": 14819642000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:34.0770357Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，session.py 已\u7ecf更新成功。\u73b0在\u8ba9我\u5904理 `src/oca_external_communication/__init__.py`。先\u8bfb取当前内容\u786e\u8ba4行数。",
+    "tool_calls": [
+      {
+        "id": "call_d9g76v0a",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "end_line": 1000,
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1591410800,
+  "load_duration": 4292700,
+  "prompt_eval_count": 9853,
+  "prompt_eval_cached_count": 9821,
+  "prompt_eval_duration": 115871000,
+  "eval_count": 98,
+  "eval_duration": 1443933000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:37.5578539Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，__init__.py 有 11 行。\u8ba9我\u5220除所有内容然后插入新的代\u7801。",
+    "tool_calls": [
+      {
+        "id": "call_haxmn3g9",
+        "function": {
+          "index": 0,
+          "name": "delete_file_lines",
+          "arguments": {
+            "end_line": 11,
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1401776000,
+  "load_duration": 3801900,
+  "prompt_eval_count": 9986,
+  "prompt_eval_cached_count": 9950,
+  "prompt_eval_duration": 112372000,
+  "eval_count": 87,
+  "eval_duration": 1256810000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:41.4650531Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "\u73b0在插入新的 __init__.py 内容。",
+    "tool_calls": [
+      {
+        "id": "call_g1cx722i",
+        "function": {
+          "index": 0,
+          "name": "insert_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/__init__.py",
+            "insert_line": 1,
+            "insert_text": "\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n]"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1862345800,
+  "load_duration": 4405800,
+  "prompt_eval_count": 10107,
+  "prompt_eval_cached_count": 10072,
+  "prompt_eval_duration": 125684000,
+  "eval_count": 120,
+  "eval_duration": 1704926000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:44.9577555Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，__init__.py 已\u7ecf更新成功。\u73b0在\u5904理最后一个文件 `tests/test_session.py`。先\u8bfb取内容\u786e\u8ba4行数。",
+    "tool_calls": [
+      {
+        "id": "call_j0exm6os",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "end_line": 1000,
+            "file_path": "tests/test_session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1442102100,
+  "load_duration": 4337900,
+  "prompt_eval_count": 10260,
+  "prompt_eval_cached_count": 10226,
+  "prompt_eval_duration": 117387000,
+  "eval_count": 88,
+  "eval_duration": 1292538000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:19:48.3439409Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，test_session.py 有 108 行。\u8ba9我\u5220除所有内容然后插入新的\u6d4b\u8bd5代\u7801。",
+    "tool_calls": [
+      {
+        "id": "call_jcta5lbj",
+        "function": {
+          "index": 0,
+          "name": "delete_file_lines",
+          "arguments": {
+            "end_line": 108,
+            "file_path": "tests/test_session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1342849500,
+  "load_duration": 4166600,
+  "prompt_eval_count": 10384,
+  "prompt_eval_cached_count": 10347,
+  "prompt_eval_duration": 137905000,
+  "eval_count": 83,
+  "eval_duration": 1173878000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:20:20.1379034Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "\u73b0在插入新的\u6d4b\u8bd5代\u7801。",
+    "tool_calls": [
+      {
+        "id": "call_pe3v7b7m",
+        "function": {
+          "index": 0,
+          "name": "insert_file_lines",
+          "arguments": {
+            "file_path": "tests/test_session.py",
+            "insert_line": 1,
+            "insert_text": "\"\"\"BrowserSessionManager のユニットテスト。\"\"\"\n\nimport tempfile\nimport unittest\nfrom pathlib import Path\nfrom unittest.mock import Mock, patch\n\nimport oca_external_communication.session as session_module\nfrom oca_external_communication.session import BrowserSessionManager\n\n\nclass TestBrowserSessionManager(unittest.TestCase):\n\n    def setUp(self):\n        self.temp_dir = tempfile.TemporaryDirectory()\n        self.addCleanup(self.temp_dir.cleanup)\n\n        self.profile_dir = Path(self.temp_dir.name) / \"profile\"\n\n        self.playwright_manager = Mock()\n        self.playwright = Mock()\n        self.context = Mock()\n        self.page = Mock()\n\n        self.playwright_manager.start.return_value = self.playwright\n        self.playwright.chromium.launch_persistent_context.return_value = (\n            self.context\n        )\n        self.context.pages = [self.page]\n\n        self.playwright_patcher = patch(\n            \"oca_external_communication.session.sync_playwright\",\n            return_value=self.playwright_manager,\n        )\n        self.mock_sync_playwright = self.playwright_patcher.start()\n        self.addCleanup(self.playwright_patcher.stop)\n\n    def create_session(self):\n        return BrowserSessionManager(\n            user_data_dir=str(self.profile_dir),\n            headless=True,\n        )\n\n    def test_constructor_defaults(self):\n        session = BrowserSessionManager()\n\n        self.assertFalse(session._headless)\n        self.assertIsNone(session.sync_api)\n        self.assertIsNone(session.context)\n        self.assertIsNone(session.page)\n        self.assertFalse(session._started)\n        self.mock_sync_playwright.assert_not_called()\n\n    def test_constructor_custom_values(self):\n        session = BrowserSessionManager(\n            user_data_dir=str(self.profile_dir),\n            headless=True,\n        )\n\n        self.assertTrue(session._headless)\n        self.assertEqual(\n            session._user_data_dir,\n            str(self.profile_dir),\n        )\n\n    def test_default_profile_path(self):\n        fake_file = (\n            Path(self.temp_dir.name)\n            / \"repository\"\n            / \"src\"\n            / \"oca_external_communication\"\n            / \"session.py\"\n        )\n        fake_file.parent.mkdir(parents=True)\n\n        with patch.object(session_module, \"__file__\", str(fake_file)):\n            session = BrowserSessionManager()\n            expected = (\n                fake_file.resolve().parents[2] / \".browser_profile\"\n            )\n            self.assertEqual(\n                session._get_user_data_dir(),\n                str(expected),\n            )\n\n    def test_custom_profile_path(self):\n        session = self.create_session()\n\n        self.assertEqual(\n            session._get_user_data_dir(),\n            str(self.profile_dir.resolve()),\n        )\n\n    def test_start_creates_profile_directory(self):\n        session = self.create_session()\n\n        session.start()\n\n        self.assertTrue(self.profile_dir.is_dir())\n\n    def test_start_launches_persistent_context(self):\n        session = self.create_session()\n\n        result = session.start()\n\n        self.assertIs(result, session)\n        self.playwright_manager.start.assert_called_once_with()\n        self.playwright.chromium.launch_persistent_context.assert_called_once_with(\n            user_data_dir=str(self.profile_dir.resolve()),\n            headless=True,\n        )\n        self.assertIs(session.sync_api, self.playwright)\n        self.assertIs(session.context, self.context)\n        self.assertIs(session.page, self.page)\n        self.assertTrue(session._started)\n\n    def test_start_reuses_existing_page(self):\n        session = self.create_session()\n        self.context.pages = [self.page]\n\n        session.start()\n\n        self.assertIs(session.page, self.page)\n        self.context.new_page.assert_not_called()\n\n    def test_start_creates_page_when_none_exists(self):\n        session = self.create_session()\n        self.context.pages = []\n        self.context.new_page.return_value = self.page\n\n        session.start()\n\n        self.context.new_page.assert_called_once_with()\n        self.assertIs(session.page, self.page)\n\n    def test_start_is_idempotent(self):\n        session = self.create_session()\n\n        first_result = session.start()\n        second_result = session.start()\n\n        self.assertIs(first_result, session)\n        self.assertIs(second_result, session)\n        self.playwright_manager.start.assert_called_once_with()\n        self.playwright.chromium.launch_persistent_context.assert_called_once()\n\n    def test_start_failure_stops_playwright(self):\n        session = self.create_session()\n        self.playwright.chromium.launch_persistent_context.side_effect = (\n            ValueError(\"launch failed\")\n        )\n\n        with self.assertRaisesRegex(RuntimeError, \"初期化に失敗\"):\n            session.start()\n\n        self.playwright.stop.assert_called_once_with()\n        self.assertIsNone(session.sync_api)\n        self.assertIsNone(session.context)\n        self.assertIsNone(session.page)\n        self.assertFalse(session._started)\n\n    def test_start_failure_closes_context_before_stopping_playwright(self):\n        session = self.create_session()\n        events = []\n\n        self.context.new_page.side_effect = ValueError(\"page failed\")\n        self.context.close.side_effect = lambda: events.append(\"context.close\")\n        self.playwright.stop.side_effect = lambda: events.append(\"playwright.stop\")\n\n        with self.assertRaises(RuntimeError):\n            session.start()\n\n        self.assertEqual(\n            events,\n            [\"context.close\", \"playwright.stop\"],\n        )\n\n    def test_start_failure_preserves_original_exception_as_cause(self):\n        session = self.create_session()\n        original_error = ValueError(\"original error\")\n        self.playwright.chromium.launch_persistent_context.side_effect = (\n            original_error\n        )\n\n        with self.assertRaises(RuntimeError) as raised:\n            session.start()\n\n        self.assertIs(raised.exception.__cause__, original_error)\n\n    def test_close_releases_resources_in_order(self):\n        session = self.create_session()\n        session.start()\n\n        events = []\n        self.context.close.side_effect = lambda: events.append(\"context.close\")\n        self.playwright.stop.side_effect = lambda: events.append(\"playwright.stop\")\n\n        session.close()\n\n        self.assertEqual(\n            events,\n            [\"context.close\", \"playwright.stop\"],\n        )\n        self.assertIsNone(session.sync_api)\n        self.assertIsNone(session.context)\n        self.assertIsNone(session.page)\n        self.assertFalse(session._started)\n\n    def test_close_is_idempotent(self):\n        session = self.create_session()\n\n        session.close()\n        session.close()\n\n        self.playwright.stop.assert_not_called()\n        self.context.close.assert_not_called()\n\n    def test_close_stops_playwright_even_if_context_close_fails(self):\n        session = self.create_session()\n        session.start()\n\n        self.context.close.side_effect = RuntimeError(\"close failed\")\n\n        with self.assertRaisesRegex(RuntimeError, \"close failed\"):\n            session.close()\n\n        self.playwright.stop.assert_called_once_with()\n        self.assertIsNone(session.context)\n        self.assertIsNone(session.sync_api)\n        self.assertIsNone(session.page)\n        self.assertFalse(session._started)\n\n    def test_close_propagates_playwright_stop_failure(self):\n        session = self.create_session()\n        session.start()\n\n        self.playwright.stop.side_effect = RuntimeError(\"stop failed\")\n\n        with self.assertRaisesRegex(RuntimeError, \"stop failed\"):\n            session.close()\n\n        self.assertIsNone(session.sync_api)\n        self.assertIsNone(session.context)\n        self.assertIsNone(session.page)\n        self.assertFalse(session._started)\n\n    def test_context_manager_normal_exit(self):\n        session = self.create_session()\n\n        with session as entered:\n            self.assertIs(entered, session)\n            self.assertTrue(session._started)\n\n        self.context.close.assert_called_once_with()\n        self.playwright.stop.assert_called_once_with()\n        self.assertFalse(session._started)\n\n    def test_context_manager_preserves_body_exception(self):\n        session = self.create_session()\n\n        with self.assertRaisesRegex(ValueError, \"body error\"):\n            with session:\n                self.context.close.side_effect = RuntimeError(\"close error\")\n                raise ValueError(\"body error\")\n\n        self.playwright.stop.assert_called_once_with()\n\n    def test_is_authenticated_true(self):\n        session = self.create_session()\n        session.start()\n\n        checker = Mock(return_value=True)\n\n        result = session.is_authenticated(checker)\n\n        self.assertIs(result, True)\n        checker.assert_called_once_with(self.page)\n\n    def test_is_authenticated_false(self):\n        session = self.create_session()\n        session.start()\n\n        checker = Mock(return_value=False)\n\n        result = session.is_authenticated(checker)\n\n        self.assertIs(result, False)\n        checker.assert_called_once_with(self.page)\n\n    def test_is_authenticated_rejects_non_callable(self):\n        session = self.create_session()\n        session.start()\n\n        with self.assertRaises(TypeError):\n            session.is_authenticated(\"not callable\")\n\n    def test_is_authenticated_rejects_non_boolean_result(self):\n        session = self.create_session()\n        session.start()\n\n        with self.assertRaises(TypeError):\n            session.is_authenticated(lambda page: \"true\")\n\n    def test_is_authenticated_requires_started_session(self):\n        session = self.create_session()\n\n        with self.assertRaises(RuntimeError):\n            session.is_authenticated(lambda page: True)\n\n    def test_is_authenticated_propagates_checker_exception(self):\n        session = self.create_session()\n        session.start()\n\n        original_error = ValueError(\"checker failed\")\n\n        def checker(page):\n            raise original_error\n\n        with self.assertRaises(ValueError) as raised:\n            session.is_authenticated(checker)\n\n        self.assertIs(raised.exception, original_error)\n\n\nif __name__ == \"__main__\":\n    unittest.main()"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 29750264600,
+  "load_duration": 4140200,
+  "prompt_eval_count": 10496,
+  "prompt_eval_cached_count": 10466,
+  "prompt_eval_duration": 125100000,
+  "eval_count": 2153,
+  "eval_duration": 29591926000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:20:23.5578242Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "好的，所有三个文件都已\u7ecf成功替\u6362。\u73b0在\u8ba9我\u9a8c\u8bc1一下更改的内容是否正\u786e。\n\n\u8ba9我\u8bfb取\u6bcf个文件来\u786e\u8ba4它\u4eec包含了正\u786e的代\u7801。\n\n首先\u68c0\u67e5 session.py:",
+    "tool_calls": [
+      {
+        "id": "call_ncygqneb",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1368754800,
+  "load_duration": 4346100,
+  "prompt_eval_count": 12676,
+  "prompt_eval_cached_count": 12648,
+  "prompt_eval_duration": 117361000,
+  "eval_count": 84,
+  "eval_duration": 1214595000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:20:27.1229791Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "session.py 看起来正\u786e。\u73b0在\u68c0\u67e5 __init__.py:",
+    "tool_calls": [
+      {
+        "id": "call_fp6gj8q1",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "file_path": "src/oca_external_communication/__init__.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1513642500,
+  "load_duration": 5275900,
+  "prompt_eval_count": 14298,
+  "prompt_eval_cached_count": 12759,
+  "prompt_eval_duration": 589207000,
+  "eval_count": 64,
+  "eval_duration": 884279000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:20:30.1940655Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "thinking": "__init__.py 看起来正\u786e。\u73b0在\u68c0\u67e5 test_session.py:",
+    "tool_calls": [
+      {
+        "id": "call_64ascbsv",
+        "function": {
+          "index": 0,
+          "name": "read_file_lines",
+          "arguments": {
+            "file_path": "tests/test_session.py",
+            "start_line": 1
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1051060600,
+  "load_duration": 4642800,
+  "prompt_eval_count": 14448,
+  "prompt_eval_cached_count": 14361,
+  "prompt_eval_duration": 139756000,
+  "eval_count": 59,
+  "eval_duration": 869935000
+}
+
+=== Raw Ollama Response ===
+{
+  "model": "qwen3.5:9b",
+  "created_at": "2026-12-24T08:20:40.4599883Z",
+  "message": {
+    "role": "assistant",
+    "content": "完成！我已\u7ecf\u4e3a所有 3 个文件\u5e94用了指定的新\u5b9e\u73b0：\n\n## \u2705 `src/oca_external_communication/session.py` (153 行)\n\n**主要\u53d8更：**\n- 添加 `__all__` \u5bfc出声明\n- 重\u6784\u7c7b属性初始化\u987a序\n- \u7b80化 `_get_user_data_dir()` - \u73b0在使用\u7edd\u5bf9路径，无需\u68c0\u67e5目\u5f55是否存在\n- 在 `start()` 中\u521b建 profile 目\u5f55（如果不存在）\n- 引入 `_cleanup_after_start_failure()` 方法\u5904理失\u8d25清理\n- \u7b80化 `close()` 方法，按\u987a序清理\u8d44源并\u4f20播第一个\u9519\u8bef\n- `__exit__` \u4ec5在无\u5f02常\u65f6\u8c03用 `close()`，否\u5219\u4ec5静默\u5173\u95ed\n- `is_authenticated()` 返回 bool 并\u9a8c\u8bc1\u8f93入\u7c7b型\n\n## \u2705 `src/oca_external_communication/__init__.py` (9 行)\n\n```python\n\"\"\"OCA External Communication MVP パッケージ。\"\"\"\n\nfrom .browser import BrowserOperator\nfrom .session import BrowserSessionManager\n\n__all__ = [\n    \"BrowserOperator\",\n    \"BrowserSessionManager\",\n]\n```\n\n## \u2705 `tests/test_session.py` (326 行)\n\n添加了完整的\u5355元\u6d4b\u8bd5，包含：\n- \u6d4b\u8bd5\u6784造函数默\u8ba4\u503c和自定\u4e49\u503c\n- \u6d4b\u8bd5 profile 路径解析（默\u8ba4和自定\u4e49）\n- \u6d4b\u8bd5 `start()` 方法的各\u79cd\u573a景（成功、失\u8d25、\u5e42等性）\n- \u6d4b\u8bd5 `close()` 方法的各\u79cd\u573a景\n- \u6d4b\u8bd5 context manager 行\u4e3a\n- \u6d4b\u8bd5 `is_authenticated()` 的各\u79cd\u8f93入\u9a8c\u8bc1",
+    "thinking": "所有 3 个文件已\u7ecf成功更新\u4e3a新的\u5b9e\u73b0。\u73b0在\u8ba9我向用\u6237\u786e\u8ba4完成情况。"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 8208184900,
+  "load_duration": 4298000,
+  "prompt_eval_count": 13643,
+  "prompt_eval_cached_count": 1565,
+  "prompt_eval_duration": 3051946000,
+  "eval_count": 359,
+  "eval_duration": 4989809000
 }
 
 === Tool Execution (Round 1) ===
 Tool requested: read_file_lines
-Tool result: Total lines: 349
-1: 今回のMVPでは、以前の8日間のスケジュールをそのまま進めるのではなく、**ReceiveとStreamingを削除し、人間による回答受け渡しとOCAへの再入力を中心に再編する**のが適切です。
-2: 
-3: 以前の計画では、Day 1～3でPlaywrightの基盤とSendを実装し、Day 4～5でReceiveとStreaming、Day 6～8で共通インターフェース・Adapter・エラー処理を実装する構成でした。
-4: 
-5: 今回は、ReceiveとStreamingに費やす予定だった作業を、手動入力経路と一連の開発サイクルの統合に振り向けます。
-6: 
-7: 以下を改訂MVPの提案スケジュールとします。
-8: 
-9: # **1. 改訂MVPの全体像**
-10: 
-11: まず、今回作るシステムの責務を整理します。
-12: 
-13: **OCA**
-14: 
-15: 実装結果・AI向けプロンプトの生成
-16: 
-17: 自動
-18: 
-19: **Python + Playwright**
-20: 
-21: ブラウザ起動・AIサービスへのプロンプト送信
-22: 
-23: 自動
-24: 
-25: **外部AIサービス**
-26: 
-27: プロンプトを受け取り回答を生成
-28: 
-29: 人間が操作
-30: 
-31: **回答のコピー・テキスト保存**
-32: 
-33: 人間が回答を確認し、ファイルに保存
-34: 
-35: 自動
-36: 
-37: **OCA**
-38: 
-39: 保存された回答を読み込み、指示に従って実装
-40: 
-41: 開発サイクルを反復
-42: 
-43: 今回のMVPで自動化するのは、次の2つです。
-44: 
-45: - OCAから外部AIへの送信。
-46: - 人間が保存した外部AIの回答をOCAが読み込む処理。
-47: 
-48: 外部AIから回答を自動取得する処理は作りません。
-49: 
-50: # **2. 改訂スケジュール：全7日間**
-51: 
-52: **Day 1：Python + Playwright 基盤**
-53: 
-54: 基盤構築
-55: 
-56: **目的：** PythonからPlaywrightを利用し、ブラウザを起動・操作できる状態にする。
-57: 
-58: 実装内容：
-59: 
-60: - Playwrightの導入と実行環境の構築
-61: - Chromiumなどのブラウザ起動
-62: - ブラウザのページ操作
-63: - ブラウザ終了処理
-64: - 最小限の動作確認
-65: 
-66: 完了条件：
-67: 
-68: - Pythonプログラムからブラウザを起動できる。
-69: - 指定したWebページを開ける。
-70: - プログラムからブラウザを終了できる。
-71: 
-72: **Day 2：ブラウザセッション管理**
-73: 
-74: 認証基盤
-75: 
-76: **目的：** ログイン状態を再利用し、毎回ログイン操作を行わずにAIサービスへアクセスできるようにする。
-77: 
-78: 実装内容：
-79: 
-80: - Playwrightのブラウザコンテキスト管理
-81: - 認証セッションの保存・再利用
-82: - ログイン済み状態の確認
-83: - セッションが無効な場合のエラー処理
-84: - 認証情報・セッションデータの保護
-85: 
-86: 完了条件：
-87: 
-88: - 初回ログイン後のセッションを再利用できる。
-89: - ブラウザを再起動しても、保存されたセッションを利用できる。
-90: - セッションが利用できない場合に適切なエラーを返せる。
-91: 
-92: ※パスワードをプログラムに直接記述しない。
-93: 
-94: **Day 3：AIへの自動送信（SEND）**
-95: 
-96: 主要機能
-97: 
-98: **目的：** OCAが生成したプロンプトをPlaywright経由でAIサービスに送信する。
-99: 
-100: 実装内容：
-101: 
-102: - 対象AIサービスのページ操作
-103: - プロンプト入力欄の特定
-104: - テキスト入力
-105: - 送信操作
-106: - 送信操作の成功・失敗判定
-107: - 送信対象となるプロンプトのファイル受け渡し
-108: 
-109: 完了条件：
-110: 
-111: - Pythonから任意のプロンプトを読み込める。
-112: - PlaywrightでAIサービスに入力できる。
-113: - 送信操作を実行できる。
-114: - 回答のDOM取得や自動読み取りを行わない。
-115: 
-116: ここで初めて、外部AIとの自動送信が成立します。
-117: 
-118: **Day 4：手動回答入力（Manual Response Input）**
-119: 
-120: 主要機能
-121: 
-122: **目的：** 人間が保存したAIの回答を、OCAが読み込めるようにする。
-123: 
-124: 実装内容：
-125: 
-126: - 回答保存用テキストファイルの仕様決定
-127: - UTF-8などの文字コード・改行形式の統一
-128: - 回答ファイルの読み込み処理
-129: - ファイルが存在しない場合の処理
-130: - 空ファイル・不正なファイルの処理
-131: - 読み込んだ回答をOCAの入力として渡す仕組み
-132: 
-133: 完了条件：
-134: 
-135: - 人間が保存した回答を読み込める。
-136: - 日本語やコードブロックを含む文章を破損せず扱える。
-137: - 読み込んだ回答をOCAに渡せる。
-138: 
-139: ここでは回答を取得するのではなく、**人間が用意した回答を入力データとして扱う**ことが重要です。
-140: 
-141: **Day 5：OCAとの統合**
-142: 
-143: システム統合
-144: 
-145: **目的：** 外部AIへの送信と、回答のOCAへの取り込みを接続する。
-146: 
-147: 実装内容：
-148: 
-149: - OCAから送信用プロンプトを受け取る
-150: - Python + Playwright Senderを呼び出す
-151: - 人間による回答保存を待つ運用フロー
-152: - 回答ファイルをOCAに渡す
-153: - OCAによる回答の解釈と実装処理
-154: - 既存OCAの実装機能との接続
-155: 
-156: 完了条件：
-157: 
-158: - OCAが生成したプロンプトを外部AIに送信できる。
-159: - 人間が保存した回答をOCAが読み込める。
-160: - 回答に基づく実装をOCAが実行できる。
-161: 
-162: ここが今回のMVPにおける最重要の統合工程です。
-163: 
-164: **Day 6：共通インターフェース・Adapter整理**
-165: 
-166: 拡張性
-167: 
-168: **目的：** 外部AIサービスや通信方式を変更しても、OCA本体への影響を抑えられる構造にする。
-169: 
-170: 実装内容：
-171: 
-172: - Senderの共通インターフェースを定義
-173: - PlaywrightSenderを実装
-174: - 手動回答入力を独立した責務として整理
-175: - AIサービス固有の処理をAdapter側に分離
-176: - OCA本体と通信処理の依存関係を整理
-177: 
-178: 完了条件：
-179: 
-180: - OCAが特定のAIサービスの実装詳細に依存しない。
-181: - PlaywrightSenderを独立してテストできる。
-182: - 回答入力処理を独立してテストできる。
-183: 
-184: ここではReceiveインターフェースは作りません。将来の自動取得を前提にした未実装コードも作らず、現状の責務だけを整理します。
-185: 
-186: **Day 7：エラー処理・統合テスト・MVP完成**
-187: 
-188: 完成判定
-189: 
-190: **目的：** 一連の開発サイクルが安定して動作することを確認する。
-191: 
-192: 実装内容：
-193: 
-194: - ブラウザ起動失敗時の処理
-195: - セッション切れへの対応
-196: - AIサービスへの送信失敗時の処理
-197: - 回答ファイル読み込み失敗時の処理
-198: - OCAへの入力エラー処理
-199: - 各コンポーネントの単体テスト
-200: - 一連の処理を想定した統合テスト
-201: - READMEなどのドキュメント整備
-202: 
-203: 完了条件：
-204: 
-205: - 送信から手動回答保存、OCAへの入力、実装までの一連の流れを確認できる。
-206: - 異常系で不適切な処理が継続しない。
-207: - MVPの機能範囲と制約が文書化されている。
-208: 
-209: # **3. 今回、削除した作業と追加した作業**
-210: 
-211: 以前の8日間の計画と比較すると、次のようになります。
-212: 
-213: | 旧スケジュール              | 改訂後                | 変更               |
-214: | -------------------- | ------------------ | ---------------- |
-215: | Day 1：Playwright基盤   | Day 1              | 維持               |
-216: | Day 2：セッション管理        | Day 2              | 維持               |
-217: | Day 3：Send           | Day 3              | 維持               |
-218: | Day 4：Receive        | Day 4：Manual Input | 自動取得を手動入力に置換     |
-219: | Day 5：Streaming      | Day 5：OCA統合        | ストリーミングを削除し統合に充当 |
-220: | Day 6：共通Interface    | Day 6              | 現行機能に合わせて整理      |
-221: | Day 7：Adapter        | Day 6に統合           | 責務分離として実装        |
-222: | Day 8：Error Handling | Day 7              | テストと統合           |
-223: 
-224: この変更で、以前の計画よりも実際に使える状態へ到達することを優先しています。
-225: 
-226: # **4. 技術設計で重要になる3つのポイント**
-227: 
-228: ここはスケジュールを進める前に理解しておきたい部分です。
-229: 
-230: ### **① Senderと回答入力を分離する**
-231: 
-232: 今回のシステムでは、送信と回答入力は異なる処理です。
-233: 
-234: ```plaintext
-235: ExternalAI Integration
-236:        |
-237:        +-- Sender
-238:        |     |
-239:        |     +-- PlaywrightSender
-240:        |
-241:        +-- ManualResponseInput
-242:              |
-243:              +-- TextFileReader
-244: ```
-245: 
-246: Senderは外部サービスへの送信だけを担当します。
-247: 
-248: ManualResponseInputは、人間が保存したファイルを読み込むだけです。
-249: 
-250: この2つを分離しておけば、将来的に送信方法を変更したり、別の入力形式を追加したりする際に影響を限定できます。
-251: 
-252: ### **② 回答ファイルの仕様を早めに固定する**
-253: 
-254: Day 4で決める回答ファイルの仕様は、後工程に影響します。
-255: 
-256: 例えば、最初は次の程度で十分です。
-257: 
-258: ```plaintext
-259: external_ai/
-260:     requests/
-261:         request_001.txt
-262:     responses/
-263:         response_001.txt
-264: ```
-265: 
-266: - `requests/`：OCAから外部AIへ送信するプロンプト。
-267: - `responses/`：人間がコピーして保存したAIの回答。
-268: 
-269: ファイル名や対応関係を決めておくことで、複数の依頼を扱う場合にも混乱を減らせます。
-270: 
-271: 最初から複雑なデータベースやメッセージキューを導入する必要はありません。
-272: 
-273: ### **③ 統合テストでは実際のAIサービスに依存しない**
-274: 
-275: Playwrightと実際のAIサービスを毎回使ってテストすると、通信状態やログイン状態、サービス側の変更によってテストが不安定になります。
-276: 
-277: そのため、次のように分けます。
-278: 
-279: | テスト対象               | テスト方法                    |
-280: | ------------------- | ------------------------ |
-281: | Sender              | Playwrightの操作を検証できるテスト環境 |
-282: | ManualResponseInput | テスト用テキストファイル             |
-283: | OCAとの接続             | モック入力を使った統合テスト           |
-284: | 実際のAIサービス           | 最終的な手動動作確認               |
-285: 
-286: 実サービスを使った確認は必要ですが、通常の単体テストに組み込む必要はありません。
-287: 
-288: # **5. MVPの完成条件**
-289: 
-290: 今回のMVPでは、次のシナリオを人間が一度通して実行できれば完成とします。
-291: 
-292: 
-293: 1. OCAが外部AI向けプロンプトを生成する
-294: 2. Python + Playwrightが対象AIサービスを開く
-295: 3. プロンプトがAIサービスへ送信される
-296: 4. AIが回答を生成する
-297: 5. 人間が回答をコピーしてテキストファイルに保存する
-298: 6. OCAが保存された回答を読み込む
-299: 
-300: OCAが回答に基づいて実装する
-301: 実装結果を確認し、次のサイクルに進める
-302: ただし、次の機能は今回の完成条件に含めません。
-303: 
-304: - AI回答の自動取得（Receive）
-305: - AI回答のストリーミング取得
-306: - 複数AIサービスの同時利用
-307: - 複数AIへの並列送信
-308: - AI間の自動連携
-309: - 外部AI回答の自動評価・自動採用
-310: 
-311: これらはMVP完成後に必要性を判断します。
-312: 
-313: # **6. 私が考える今回の進め方**
-314: 
-315: 今回のスケジュールでは、Day 3とDay 5が特に重要です。
-316: 
-317: Day 3で「OCAから外部AIにプロンプトを送れる」という独立した成果を得ます。
-318: 
-319: Day 5で「外部AIの回答をOCAが実装に利用できる」という成果を得ます。
-320: 
-321: この2つが成立すれば、外部AIを利用した開発サイクルが成立します。
-322: 
-323: また、今回の構成はOCAの自立に向けた中間段階でもあります。
-324: 
-325: ```plaintext
-326: 現在
-327:   OCA
-328:    |
-329:    +-- 外部AIに設計・実装指示を依頼
-330:    |
-331:    +-- 人間が回答を仲介
-332:    |
-333:    +-- OCAが実装
-334: 
-335: 将来
-336:   OCA
-337:    |
-338:    +-- 自分で設計・判断
-339:    |
-340:    +-- 自分で実装
-341:    |
-342:    +-- 自分で検証
-343:    |
-344:    +-- 学習データを蓄積
-345: ```
-346: 
-347: 外部AI連携基盤を作ること自体が最終目標ではなく、OCAが自分で開発を進められる能力を育てるための仕組みです。
-348: 
-349: これは作業単位としてのDayであり、各Dayを必ず1日で終えるという意味ではありません。
+Tool result: Error: Requested end_line 1000, but file has 150 lines.
 
 === Tool Execution (Round 2) ===
+Tool requested: read_file_lines
+Tool result: Total lines: 150
+1: """Browser Session Manager for Playwright."""
+2: 
+3: from pathlib import Path
+4: from playwright.sync_api import sync_playwright
+5: 
+6: 
+7: class BrowserSessionManager:
+8:     """管理 Playwright 永続ブラウザセッションのクラス。"""
+9: 
+10:     def __init__(self, user_data_dir=None, headless=False):
+11:         self._playwright = None
+12:         self._context = None
+13:         self._page = None
+14:         self._started = False
+15:         self._user_data_dir = user_data_dir
+16:         self._headless = headless
+17: 
+18:     @property
+19:     def sync_api(self):
+20:         return self._playwright.sync_api if self._playwright else None
+21: 
+22:     @property
+23:     def context(self):
+24:         return self._context
+25: 
+26:     @property
+27:     def page(self):
+28:         return self._page
+29: 
+30:     def _get_user_data_dir(self):
+31:         """user_data_dir を取得。省略時はプロジェクトルートの .browser_profile/ を使用。"""
+32:         if self._user_data_dir is not None:
+33:             return self._user_data_dir
+34:         
+35:         # session.py の配置場所を基準に解決する
+36:         # src/oca_external_communication/session.py から 3 ドットアップでプロジェクトルートへ
+37:         base_path = Path(__file__).parent.parent.parent
+38:         profile_path = base_path / ".browser_profile"
+39:         
+40:         return str(profile_path) if profile_path.exists() else None
+41: 
+42:     def start(self):
+43:         """永続ブラウザコンテキストを起動する。"""
+44:         if self._started:
+45:             return self
+46:         
+47:         user_data_dir = self._get_user_data_dir()
+48:         
+49:         try:
+50:             self._playwright = sync_playwright().start()
+51:             
+52:             # ユーザーデータディレクトリが存在しない場合、エラーを発生させる
+53:             if user_data_dir is None:
+54:                 raise RuntimeError("user_data_dir を設定できません")
+55:             
+56:             # 永続ブラウザコンテキストを起動
+57:             self._context = self._playwright.chromium.launch_persistent_context(
+58:                 user_data_dir=user_data_dir,
+59:                 headless=self._headless
+60:             )
+61:             
+62:             # コンテキスト内に既存ページがある場合は使用し、なければ新規作成
+63:             if self._context.pages:
+64:                 self._page = self._context.pages[0]
+65:             else:
+66:                 self._page = self._context.new_page()
+67:             
+68:             self._started = True
+69:             
+70:             return self
+71:             
+72:         except Exception as e:
+73:             # 確保済みリソースを解放する
+74:             if self._playwright is not None:
+75:                 try:
+76:                     self._playwright.stop()
+77:                 except Exception:
+78:                     pass
+79:                 self._playwright = None
+80:             
+81:             # コンテキストが存在する場合、終了する
+82:             if self._context is not None:
+83:                 try:
+84:                     self._context.close()
+85:                 except Exception:
+86:                     pass
+87:                 self._context = None
+88:             
+89:             # 各属性を None にする
+90:             self._page = None
+91:             self._started = False
+92:             
+93:             raise RuntimeError(f"ブラウザの初期化に失敗しました: {e}")
+94: 
+95:     def close(self):
+96:         """永続ブラウザセッションを終了する。"""
+97:         try:
+98:             # Persistent BrowserContext を先に終了
+99:             if self._context is not None:
+100:                 try:
+101:                     self._context.close()
+102:                 except Exception:
+103:                     pass
+104:                 self._context = None
+105:             
+106:             # Playwright を停止
+107:             if self._playwright is not None:
+108:                 try:
+109:                     self._playwright.stop()
+110:                 except Exception:
+111:                     pass
+112:                 self._playwright = None
+113:             
+114:         except Exception as e:
+115:             raise RuntimeError(f"セッションの終了中にエラーが発生しました: {e}")
+116:         
+117:         finally:
+118:             # 各属性を None にする
+119:             self._page = None
+120:             self._context = None
+121:             self._playwright = None
+122:             self._started = False
+123: 
+124:     def __enter__(self):
+125:         """コンテキストマネージャーの入口処理。"""
+126:         return self.start()
+127: 
+128:     def __exit__(self, exc_type, exc_val, exc_tb):
+129:         """コンテキストマネージャーの出口処理。"""
+130:         # 例外を抑制しない（__exit__ の戻り値で制御）
+131:         try:
+132:             self.close()
+133:         except Exception:
+134:             pass
+135:         return False
+136: 
+137:     def is_authenticated(self, checker):
+138:         """セッションが認証されているかを確認する。"""
+139:         # セッションが初期化されていなければ RuntimeError
+140:         if self._context is None:
+141:             raise RuntimeError("セッションが初期化されていません")
+142:         
+143:         # checker が Callable でなければ TypeError
+144:         if not callable(checker):
+145:             raise TypeError("checker は Callable である必要があります")
+146:         
+147:         try:
+148:             return checker(self.page)
+149:         except Exception as e:
+150:             raise e
+
+=== Tool Execution (Round 3) ===
 Tool requested: replace_file_lines
-Tool result: Replaced lines 72-93 in schedule.md.
+Tool result: Error: An unexpected internal error occurred while executing this tool. The error has been logged.
+
+=== Tool Execution (Round 4) ===
+Tool requested: read_file_lines
+Tool result: Error: Requested end_line 1000, but file has 150 lines.
+
+=== Tool Execution (Round 5) ===
+Tool requested: delete_file_lines
+Tool result: Deleted lines 1-150 from src/oca_external_communication/session.py.
+
+=== Tool Execution (Round 6) ===
+Tool requested: insert_file_lines
+Tool result: Inserted text into src/oca_external_communication/session.py before line 1.
+
+=== Tool Execution (Round 7) ===
+Tool requested: read_file_lines
+Tool result: Error: Requested end_line 1000, but file has 11 lines.
+
+=== Tool Execution (Round 8) ===
+Tool requested: delete_file_lines
+Tool result: Deleted lines 1-11 from src/oca_external_communication/__init__.py.
+
+=== Tool Execution (Round 9) ===
+Tool requested: insert_file_lines
+Tool result: Inserted text into src/oca_external_communication/__init__.py before line 1.
+
+=== Tool Execution (Round 10) ===
+Tool requested: read_file_lines
+Tool result: Error: Requested end_line 1000, but file has 108 lines.
+
+=== Tool Execution (Round 11) ===
+Tool requested: delete_file_lines
+Tool result: Deleted lines 1-108 from tests/test_session.py.
+
+=== Tool Execution (Round 12) ===
+Tool requested: insert_file_lines
+Tool result: Inserted text into tests/test_session.py before line 1.
+
+=== Tool Execution (Round 13) ===
+Tool requested: read_file_lines
+Tool result: Total lines: 153
+1: """Browser Session Manager for Playwright."""
+2: 
+3: from pathlib import Path
+4: 
+5: from playwright.sync_api import sync_playwright
+6: 
+7: 
+8: class BrowserSessionManager:
+9:     """Playwright の永続ブラウザセッションを管理する。"""
+10: 
+11:     def __init__(self, user_data_dir=None, headless=False):
+12:         self._user_data_dir = user_data_dir
+13:         self._headless = headless
+14:         self._playwright = None
+15:         self._context = None
+16:         self._page = None
+17:         self._started = False
+18: 
+19:     @property
+20:     def sync_api(self):
+21:         """起動済みの Playwright オブジェクトを返す。"""
+22:         return self._playwright
+23: 
+24:     @property
+25:     def context(self):
+26:         """Persistent BrowserContext を返す。"""
+27:         return self._context
+28: 
+29:     @property
+30:     def page(self):
+31:         """現在の Page を返す。"""
+32:         return self._page
+33: 
+34:     def _get_user_data_dir(self):
+35:         """ユーザーデータディレクトリの絶対パスを返す。"""
+36:         if self._user_data_dir is not None:
+37:             return str(Path(self._user_data_dir).expanduser().resolve())
+38: 
+39:         project_root = Path(__file__).resolve().parents[2]
+40:         profile_path = project_root / ".browser_profile"
+41:         return str(profile_path)
+42: 
+43:     def start(self):
+44:         """永続ブラウザコンテキストを起動する。"""
+45:         if self._started:
+46:             return self
+47: 
+48:         try:
+49:             user_data_dir = Path(self._get_user_data_dir())
+50:             user_data_dir.mkdir(parents=True, exist_ok=True)
+51: 
+52:             self._playwright = sync_playwright().start()
+53: 
+54:             self._context = self._playwright.chromium.launch_persistent_context(
+55:                 user_data_dir=str(user_data_dir),
+56:                 headless=self._headless,
+57:             )
+58: 
+59:             pages = self._context.pages
+60:             if pages:
+61:                 self._page = pages[0]
+62:             else:
+63:                 self._page = self._context.new_page()
+64: 
+65:             self._started = True
+66:             return self
+67: 
+68:         except Exception as exc:
+69:             self._cleanup_after_start_failure()
+70:             raise RuntimeError(
+71:                 f"ブラウザの初期化に失敗しました: {exc}"
+72:             ) from exc
+73: 
+74:     def _cleanup_after_start_failure(self):
+75:         """初期化失敗時に、取得済みリソースを逆順で解放する。"""
+76:         if self._context is not None:
+77:             try:
+78:                 self._context.close()
+79:             except Exception:
+80:                 pass
+81:             finally:
+82:                 self._context = None
+83: 
+84:         if self._playwright is not None:
+85:             try:
+86:                 self._playwright.stop()
+87:             except Exception:
+88:                 pass
+89:             finally:
+90:                 self._playwright = None
+91: 
+92:         self._page = None
+93:         self._started = False
+94: 
+95:     def close(self):
+96:         """ブラウザセッションを終了する。"""
+97:         errors = []
+98: 
+99:         if self._context is not None:
+100:             try:
+101:                 self._context.close()
+102:             except Exception as exc:
+103:                 errors.append(exc)
+104:             finally:
+105:                 self._context = None
+106: 
+107:         if self._playwright is not None:
+108:             try:
+109:                 self._playwright.stop()
+110:             except Exception as exc:
+111:                 errors.append(exc)
+112:             finally:
+113:                 self._playwright = None
+114: 
+115:         self._page = None
+116:         self._started = False
+117: 
+118:         if errors:
+119:             raise errors[0]
+120: 
+121:     def __enter__(self):
+122:         """with 文への入場時にセッションを開始する。"""
+123:         return self.start()
+124: 
+125:     def __exit__(self, exc_type, exc_val, exc_tb):
+126:         """with 文からの退出時にセッションを終了する。"""
+127:         if exc_type is None:
+128:             self.close()
+129:         else:
+130:             try:
+131:                 self.close()
+132:             except Exception:
+133:                 pass
+134: 
+135:         return False
+136: 
+137:     def is_authenticated(self, checker) -> bool:
+138:         """呼び出し側から渡された checker で認証状態を判定する。"""
+139:         if self._context is None or self._page is None:
+140:             raise RuntimeError("セッションが初期化されていません")
+141: 
+142:         if not callable(checker):
+143:             raise TypeError("checker は Callable である必要があります")
+144: 
+145:         result = checker(self._page)
+146: 
+147:         if not isinstance(result, bool):
+148:             raise TypeError("checker は bool を返す必要があります")
+149: 
+150:         return result
+151: 
+152: 
+153: __all__ = ["BrowserSessionManager"]
+
+=== Tool Execution (Round 14) ===
+Tool requested: read_file_lines
+Tool result: Total lines: 9
+1: """OCA External Communication MVP パッケージ。"""
+2: 
+3: from .browser import BrowserOperator
+4: from .session import BrowserSessionManager
+5: 
+6: __all__ = [
+7:     "BrowserOperator",
+8:     "BrowserSessionManager",
+9: ]
+
+=== Tool Execution (Round 15) ===
+Tool requested: read_file_lines
+Tool result: Total lines: 326
+1: """BrowserSessionManager のユニットテスト。"""
+2: 
+3: import tempfile
+4: import unittest
+5: from pathlib import Path
+6: from unittest.mock import Mock, patch
+7: 
+8: import oca_external_communication.session as session_module
+9: from oca_external_communication.session import BrowserSessionManager
+10: 
+11: 
+12: class TestBrowserSessionManager(unittest.TestCase):
+13: 
+14:     def setUp(self):
+15:         self.temp_dir = tempfile.TemporaryDirectory()
+16:         self.addCleanup(self.temp_dir.cleanup)
+17: 
+18:         self.profile_dir = Path(self.temp_dir.name) / "profile"
+19: 
+20:         self.playwright_manager = Mock()
+21:         self.playwright = Mock()
+22:         self.context = Mock()
+23:         self.page = Mock()
+24: 
+25:         self.playwright_manager.start.return_value = self.playwright
+26:         self.playwright.chromium.launch_persistent_context.return_value = (
+27:             self.context
+28:         )
+29:         self.context.pages = [self.page]
+30: 
+31:         self.playwright_patcher = patch(
+32:             "oca_external_communication.session.sync_playwright",
+33:             return_value=self.playwright_manager,
+34:         )
+35:         self.mock_sync_playwright = self.playwright_patcher.start()
+36:         self.addCleanup(self.playwright_patcher.stop)
+37: 
+38:     def create_session(self):
+39:         return BrowserSessionManager(
+40:             user_data_dir=str(self.profile_dir),
+41:             headless=True,
+42:         )
+43: 
+44:     def test_constructor_defaults(self):
+45:         session = BrowserSessionManager()
+46: 
+47:         self.assertFalse(session._headless)
+48:         self.assertIsNone(session.sync_api)
+49:         self.assertIsNone(session.context)
+50:         self.assertIsNone(session.page)
+51:         self.assertFalse(session._started)
+52:         self.mock_sync_playwright.assert_not_called()
+53: 
+54:     def test_constructor_custom_values(self):
+55:         session = BrowserSessionManager(
+56:             user_data_dir=str(self.profile_dir),
+57:             headless=True,
+58:         )
+59: 
+60:         self.assertTrue(session._headless)
+61:         self.assertEqual(
+62:             session._user_data_dir,
+63:             str(self.profile_dir),
+64:         )
+65: 
+66:     def test_default_profile_path(self):
+67:         fake_file = (
+68:             Path(self.temp_dir.name)
+69:             / "repository"
+70:             / "src"
+71:             / "oca_external_communication"
+72:             / "session.py"
+73:         )
+74:         fake_file.parent.mkdir(parents=True)
+75: 
+76:         with patch.object(session_module, "__file__", str(fake_file)):
+77:             session = BrowserSessionManager()
+78:             expected = (
+79:                 fake_file.resolve().parents[2] / ".browser_profile"
+80:             )
+81:             self.assertEqual(
+82:                 session._get_user_data_dir(),
+83:                 str(expected),
+84:             )
+85: 
+86:     def test_custom_profile_path(self):
+87:         session = self.create_session()
+88: 
+89:         self.assertEqual(
+90:             session._get_user_data_dir(),
+91:             str(self.profile_dir.resolve()),
+92:         )
+93: 
+94:     def test_start_creates_profile_directory(self):
+95:         session = self.create_session()
+96: 
+97:         session.start()
+98: 
+99:         self.assertTrue(self.profile_dir.is_dir())
+100: 
+101:     def test_start_launches_persistent_context(self):
+102:         session = self.create_session()
+103: 
+104:         result = session.start()
+105: 
+106:         self.assertIs(result, session)
+107:         self.playwright_manager.start.assert_called_once_with()
+108:         self.playwright.chromium.launch_persistent_context.assert_called_once_with(
+109:             user_data_dir=str(self.profile_dir.resolve()),
+110:             headless=True,
+111:         )
+112:         self.assertIs(session.sync_api, self.playwright)
+113:         self.assertIs(session.context, self.context)
+114:         self.assertIs(session.page, self.page)
+115:         self.assertTrue(session._started)
+116: 
+117:     def test_start_reuses_existing_page(self):
+118:         session = self.create_session()
+119:         self.context.pages = [self.page]
+120: 
+121:         session.start()
+122: 
+123:         self.assertIs(session.page, self.page)
+124:         self.context.new_page.assert_not_called()
+125: 
+126:     def test_start_creates_page_when_none_exists(self):
+127:         session = self.create_session()
+128:         self.context.pages = []
+129:         self.context.new_page.return_value = self.page
+130: 
+131:         session.start()
+132: 
+133:         self.context.new_page.assert_called_once_with()
+134:         self.assertIs(session.page, self.page)
+135: 
+136:     def test_start_is_idempotent(self):
+137:         session = self.create_session()
+138: 
+139:         first_result = session.start()
+140:         second_result = session.start()
+141: 
+142:         self.assertIs(first_result, session)
+143:         self.assertIs(second_result, session)
+144:         self.playwright_manager.start.assert_called_once_with()
+145:         self.playwright.chromium.launch_persistent_context.assert_called_once()
+146: 
+147:     def test_start_failure_stops_playwright(self):
+148:         session = self.create_session()
+149:         self.playwright.chromium.launch_persistent_context.side_effect = (
+150:             ValueError("launch failed")
+151:         )
+152: 
+153:         with self.assertRaisesRegex(RuntimeError, "初期化に失敗"):
+154:             session.start()
+155: 
+156:         self.playwright.stop.assert_called_once_with()
+157:         self.assertIsNone(session.sync_api)
+158:         self.assertIsNone(session.context)
+159:         self.assertIsNone(session.page)
+160:         self.assertFalse(session._started)
+161: 
+162:     def test_start_failure_closes_context_before_stopping_playwright(self):
+163:         session = self.create_session()
+164:         events = []
+165: 
+166:         self.context.new_page.side_effect = ValueError("page failed")
+167:         self.context.close.side_effect = lambda: events.append("context.close")
+168:         self.playwright.stop.side_effect = lambda: events.append("playwright.stop")
+169: 
+170:         with self.assertRaises(RuntimeError):
+171:             session.start()
+172: 
+173:         self.assertEqual(
+174:             events,
+175:             ["context.close", "playwright.stop"],
+176:         )
+177: 
+178:     def test_start_failure_preserves_original_exception_as_cause(self):
+179:         session = self.create_session()
+180:         original_error = ValueError("original error")
+181:         self.playwright.chromium.launch_persistent_context.side_effect = (
+182:             original_error
+183:         )
+184: 
+185:         with self.assertRaises(RuntimeError) as raised:
+186:             session.start()
+187: 
+188:         self.assertIs(raised.exception.__cause__, original_error)
+189: 
+190:     def test_close_releases_resources_in_order(self):
+191:         session = self.create_session()
+192:         session.start()
+193: 
+194:         events = []
+195:         self.context.close.side_effect = lambda: events.append("context.close")
+196:         self.playwright.stop.side_effect = lambda: events.append("playwright.stop")
+197: 
+198:         session.close()
+199: 
+200:         self.assertEqual(
+201:             events,
+202:             ["context.close", "playwright.stop"],
+203:         )
+204:         self.assertIsNone(session.sync_api)
+205:         self.assertIsNone(session.context)
+206:         self.assertIsNone(session.page)
+207:         self.assertFalse(session._started)
+208: 
+209:     def test_close_is_idempotent(self):
+210:         session = self.create_session()
+211: 
+212:         session.close()
+213:         session.close()
+214: 
+215:         self.playwright.stop.assert_not_called()
+216:         self.context.close.assert_not_called()
+217: 
+218:     def test_close_stops_playwright_even_if_context_close_fails(self):
+219:         session = self.create_session()
+220:         session.start()
+221: 
+222:         self.context.close.side_effect = RuntimeError("close failed")
+223: 
+224:         with self.assertRaisesRegex(RuntimeError, "close failed"):
+225:             session.close()
+226: 
+227:         self.playwright.stop.assert_called_once_with()
+228:         self.assertIsNone(session.context)
+229:         self.assertIsNone(session.sync_api)
+230:         self.assertIsNone(session.page)
+231:         self.assertFalse(session._started)
+232: 
+233:     def test_close_propagates_playwright_stop_failure(self):
+234:         session = self.create_session()
+235:         session.start()
+236: 
+237:         self.playwright.stop.side_effect = RuntimeError("stop failed")
+238: 
+239:         with self.assertRaisesRegex(RuntimeError, "stop failed"):
+240:             session.close()
+241: 
+242:         self.assertIsNone(session.sync_api)
+243:         self.assertIsNone(session.context)
+244:         self.assertIsNone(session.page)
+245:         self.assertFalse(session._started)
+246: 
+247:     def test_context_manager_normal_exit(self):
+248:         session = self.create_session()
+249: 
+250:         with session as entered:
+251:             self.assertIs(entered, session)
+252:             self.assertTrue(session._started)
+253: 
+254:         self.context.close.assert_called_once_with()
+255:         self.playwright.stop.assert_called_once_with()
+256:         self.assertFalse(session._started)
+257: 
+258:     def test_context_manager_preserves_body_exception(self):
+259:         session = self.create_session()
+260: 
+261:         with self.assertRaisesRegex(ValueError, "body error"):
+262:             with session:
+263:                 self.context.close.side_effect = RuntimeError("close error")
+264:                 raise ValueError("body error")
+265: 
+266:         self.playwright.stop.assert_called_once_with()
+267: 
+268:     def test_is_authenticated_true(self):
+269:         session = self.create_session()
+270:         session.start()
+271: 
+272:         checker = Mock(return_value=True)
+273: 
+274:         result = session.is_authenticated(checker)
+275: 
+276:         self.assertIs(result, True)
+277:         checker.assert_called_once_with(self.page)
+278: 
+279:     def test_is_authenticated_false(self):
+280:         session = self.create_session()
+281:         session.start()
+282: 
+283:         checker = Mock(return_value=False)
+284: 
+285:         result = session.is_authenticated(checker)
+286: 
+287:         self.assertIs(result, False)
+288:         checker.assert_called_once_with(self.page)
+289: 
+290:     def test_is_authenticated_rejects_non_callable(self):
+291:         session = self.create_session()
+292:         session.start()
+293: 
+294:         with self.assertRaises(TypeError):
+295:             session.is_authenticated("not callable")
+296: 
+297:     def test_is_authenticated_rejects_non_boolean_result(self):
+298:         session = self.create_session()
+299:         session.start()
+300: 
+301:         with self.assertRaises(TypeError):
+302:             session.is_authenticated(lambda page: "true")
+303: 
+304:     def test_is_authenticated_requires_started_session(self):
+305:         session = self.create_session()
+306: 
+307:         with self.assertRaises(RuntimeError):
+308:             session.is_authenticated(lambda page: True)
+309: 
+310:     def test_is_authenticated_propagates_checker_exception(self):
+311:         session = self.create_session()
+312:         session.start()
+313: 
+314:         original_error = ValueError("checker failed")
+315: 
+316:         def checker(page):
+317:             raise original_error
+318: 
+319:         with self.assertRaises(ValueError) as raised:
+320:             session.is_authenticated(checker)
+321: 
+322:         self.assertIs(raised.exception, original_error)
+323: 
+324: 
+325: if __name__ == "__main__":
+326:     unittest.main()
 
 === Final Response ===
-完了しました。`schedule.md` の Day2「ブラウザセッション管理」セクション（第 72-93 行）を指定された新しい内容に置き換えました。他のセクションは変更していません。
+完成！我已\u7ecf\u4e3a所有 3 个文件\u5e94用了指定的新\u5b9e\u73b0：
+
+## \u2705 `src/oca_external_communication/session.py` (153 行)
+
+**主要\u53d8更：**
+- 添加 `__all__` \u5bfc出声明
+- 重\u6784\u7c7b属性初始化\u987a序
+- \u7b80化 `_get_user_data_dir()` - \u73b0在使用\u7edd\u5bf9路径，无需\u68c0\u67e5目\u5f55是否存在
+- 在 `start()` 中\u521b建 profile 目\u5f55（如果不存在）
+- 引入 `_cleanup_after_start_failure()` 方法\u5904理失\u8d25清理
+- \u7b80化 `close()` 方法，按\u987a序清理\u8d44源并\u4f20播第一个\u9519\u8bef
+- `__exit__` \u4ec5在无\u5f02常\u65f6\u8c03用 `close()`，否\u5219\u4ec5静默\u5173\u95ed
+- `is_authenticated()` 返回 bool 并\u9a8c\u8bc1\u8f93入\u7c7b型
+
+## \u2705 `src/oca_external_communication/__init__.py` (9 行)
+
+```python
+"""OCA External Communication MVP パッケージ。"""
+
+from .browser import BrowserOperator
+from .session import BrowserSessionManager
+
+__all__ = [
+    "BrowserOperator",
+    "BrowserSessionManager",
+]
+```
+
+## \u2705 `tests/test_session.py` (326 行)
+
+添加了完整的\u5355元\u6d4b\u8bd5，包含：
+- \u6d4b\u8bd5\u6784造函数默\u8ba4\u503c和自定\u4e49\u503c
+- \u6d4b\u8bd5 profile 路径解析（默\u8ba4和自定\u4e49）
+- \u6d4b\u8bd5 `start()` 方法的各\u79cd\u573a景（成功、失\u8d25、\u5e42等性）
+- \u6d4b\u8bd5 `close()` 方法的各\u79cd\u573a景
+- \u6d4b\u8bd5 context manager 行\u4e3a
+- \u6d4b\u8bd5 `is_authenticated()` 的各\u79cd\u8f93入\u9a8c\u8bc1

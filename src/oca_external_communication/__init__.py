@@ -1,6 +1,4 @@
-"""
-OCA External Communication MVP パッケージ。
-"""
+"""OCA External Communication MVP パッケージ。"""
 
 from .browser import BrowserOperator
 from .session import BrowserSessionManager

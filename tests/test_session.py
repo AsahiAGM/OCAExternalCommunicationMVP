@@ -1,108 +1,326 @@
-"""BrowserSessionManager テストファイル。"""
+"""BrowserSessionManager のユニットテスト。"""
 
-import pytest
+import tempfile
+import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
+
+import oca_external_communication.session as session_module
+from oca_external_communication.session import BrowserSessionManager
 
 
-def get_session():
-    """セッションを初期化して返すヘルパー関数。"""
-    session = BrowserSessionManager()
-    with session:
-        return session
+class TestBrowserSessionManager(unittest.TestCase):
 
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
 
-class TestBrowserSessionManager:
-    """BrowserSessionManager のテストクラス。"""
+        self.profile_dir = Path(self.temp_dir.name) / "profile"
 
-    def test_start(self):
-        """start() でセッションが正常に起動する。"""
-        session = BrowserSessionManager(headless=True)
-        assert session.start() is session
-        assert session._started is True
-        assert session.sync_api is not None
-        assert session.context is not None
-        assert session.page is not None
+        self.playwright_manager = Mock()
+        self.playwright = Mock()
+        self.context = Mock()
+        self.page = Mock()
 
-    def test_double_start(self):
-        """起動済みの場合、二重起動せず自身を返す。"""
-        session = BrowserSessionManager(headless=True)
-        result1 = session.start()
-        result2 = session.start()
-        assert result1 is result2 is session
+        self.playwright_manager.start.return_value = self.playwright
+        self.playwright.chromium.launch_persistent_context.return_value = (
+            self.context
+        )
+        self.context.pages = [self.page]
 
-    def test_close(self):
-        """close() でセッションが正常に終了する。"""
-        session = BrowserSessionManager(headless=True)
+        self.playwright_patcher = patch(
+            "oca_external_communication.session.sync_playwright",
+            return_value=self.playwright_manager,
+        )
+        self.mock_sync_playwright = self.playwright_patcher.start()
+        self.addCleanup(self.playwright_patcher.stop)
+
+    def create_session(self):
+        return BrowserSessionManager(
+            user_data_dir=str(self.profile_dir),
+            headless=True,
+        )
+
+    def test_constructor_defaults(self):
+        session = BrowserSessionManager()
+
+        self.assertFalse(session._headless)
+        self.assertIsNone(session.sync_api)
+        self.assertIsNone(session.context)
+        self.assertIsNone(session.page)
+        self.assertFalse(session._started)
+        self.mock_sync_playwright.assert_not_called()
+
+    def test_constructor_custom_values(self):
+        session = BrowserSessionManager(
+            user_data_dir=str(self.profile_dir),
+            headless=True,
+        )
+
+        self.assertTrue(session._headless)
+        self.assertEqual(
+            session._user_data_dir,
+            str(self.profile_dir),
+        )
+
+    def test_default_profile_path(self):
+        fake_file = (
+            Path(self.temp_dir.name)
+            / "repository"
+            / "src"
+            / "oca_external_communication"
+            / "session.py"
+        )
+        fake_file.parent.mkdir(parents=True)
+
+        with patch.object(session_module, "__file__", str(fake_file)):
+            session = BrowserSessionManager()
+            expected = (
+                fake_file.resolve().parents[2] / ".browser_profile"
+            )
+            self.assertEqual(
+                session._get_user_data_dir(),
+                str(expected),
+            )
+
+    def test_custom_profile_path(self):
+        session = self.create_session()
+
+        self.assertEqual(
+            session._get_user_data_dir(),
+            str(self.profile_dir.resolve()),
+        )
+
+    def test_start_creates_profile_directory(self):
+        session = self.create_session()
+
         session.start()
-        assert session._started is True
+
+        self.assertTrue(self.profile_dir.is_dir())
+
+    def test_start_launches_persistent_context(self):
+        session = self.create_session()
+
+        result = session.start()
+
+        self.assertIs(result, session)
+        self.playwright_manager.start.assert_called_once_with()
+        self.playwright.chromium.launch_persistent_context.assert_called_once_with(
+            user_data_dir=str(self.profile_dir.resolve()),
+            headless=True,
+        )
+        self.assertIs(session.sync_api, self.playwright)
+        self.assertIs(session.context, self.context)
+        self.assertIs(session.page, self.page)
+        self.assertTrue(session._started)
+
+    def test_start_reuses_existing_page(self):
+        session = self.create_session()
+        self.context.pages = [self.page]
+
+        session.start()
+
+        self.assertIs(session.page, self.page)
+        self.context.new_page.assert_not_called()
+
+    def test_start_creates_page_when_none_exists(self):
+        session = self.create_session()
+        self.context.pages = []
+        self.context.new_page.return_value = self.page
+
+        session.start()
+
+        self.context.new_page.assert_called_once_with()
+        self.assertIs(session.page, self.page)
+
+    def test_start_is_idempotent(self):
+        session = self.create_session()
+
+        first_result = session.start()
+        second_result = session.start()
+
+        self.assertIs(first_result, session)
+        self.assertIs(second_result, session)
+        self.playwright_manager.start.assert_called_once_with()
+        self.playwright.chromium.launch_persistent_context.assert_called_once()
+
+    def test_start_failure_stops_playwright(self):
+        session = self.create_session()
+        self.playwright.chromium.launch_persistent_context.side_effect = (
+            ValueError("launch failed")
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "初期化に失敗"):
+            session.start()
+
+        self.playwright.stop.assert_called_once_with()
+        self.assertIsNone(session.sync_api)
+        self.assertIsNone(session.context)
+        self.assertIsNone(session.page)
+        self.assertFalse(session._started)
+
+    def test_start_failure_closes_context_before_stopping_playwright(self):
+        session = self.create_session()
+        events = []
+
+        self.context.new_page.side_effect = ValueError("page failed")
+        self.context.close.side_effect = lambda: events.append("context.close")
+        self.playwright.stop.side_effect = lambda: events.append("playwright.stop")
+
+        with self.assertRaises(RuntimeError):
+            session.start()
+
+        self.assertEqual(
+            events,
+            ["context.close", "playwright.stop"],
+        )
+
+    def test_start_failure_preserves_original_exception_as_cause(self):
+        session = self.create_session()
+        original_error = ValueError("original error")
+        self.playwright.chromium.launch_persistent_context.side_effect = (
+            original_error
+        )
+
+        with self.assertRaises(RuntimeError) as raised:
+            session.start()
+
+        self.assertIs(raised.exception.__cause__, original_error)
+
+    def test_close_releases_resources_in_order(self):
+        session = self.create_session()
+        session.start()
+
+        events = []
+        self.context.close.side_effect = lambda: events.append("context.close")
+        self.playwright.stop.side_effect = lambda: events.append("playwright.stop")
+
         session.close()
-        assert session._started is False
-        assert session.sync_api is None
-        assert session.context is None
-        assert session.page is None
 
-    def test_context_manager(self):
-        """コンテキストマネージャーで正常に動作する。"""
-        with BrowserSessionManager(headless=True) as session:
-            assert session._started is True
-            assert session.sync_api is not None
-        
-        #  exited context は終了済み
-        assert session._started is False
+        self.assertEqual(
+            events,
+            ["context.close", "playwright.stop"],
+        )
+        self.assertIsNone(session.sync_api)
+        self.assertIsNone(session.context)
+        self.assertIsNone(session.page)
+        self.assertFalse(session._started)
 
-    def test_context_manager_with_exception(self):
-        """with ブロック内の例外は保持される。"""
-        exception_raised = False
-        try:
-            with BrowserSessionManager(headless=True) as session:
-                session.start()
-                raise ValueError("テスト中の例外")
-        except ValueError as e:
-            exception_raised = True
-            assert str(e) == "テスト中の例外"
-        
-        # セッションは正常に終了されるべき
-        assert session._started is False
+    def test_close_is_idempotent(self):
+        session = self.create_session()
 
-    def test_is_authenticated_callable(self):
-        """is_authenticated() で Checker が Callable の場合、正常に動作する。"""
-        session = BrowserSessionManager(headless=True)
-        with session:
-            authenticated = session.is_authenticated(lambda page: True)
-            assert authenticated is True
+        session.close()
+        session.close()
+
+        self.playwright.stop.assert_not_called()
+        self.context.close.assert_not_called()
+
+    def test_close_stops_playwright_even_if_context_close_fails(self):
+        session = self.create_session()
+        session.start()
+
+        self.context.close.side_effect = RuntimeError("close failed")
+
+        with self.assertRaisesRegex(RuntimeError, "close failed"):
+            session.close()
+
+        self.playwright.stop.assert_called_once_with()
+        self.assertIsNone(session.context)
+        self.assertIsNone(session.sync_api)
+        self.assertIsNone(session.page)
+        self.assertFalse(session._started)
+
+    def test_close_propagates_playwright_stop_failure(self):
+        session = self.create_session()
+        session.start()
+
+        self.playwright.stop.side_effect = RuntimeError("stop failed")
+
+        with self.assertRaisesRegex(RuntimeError, "stop failed"):
+            session.close()
+
+        self.assertIsNone(session.sync_api)
+        self.assertIsNone(session.context)
+        self.assertIsNone(session.page)
+        self.assertFalse(session._started)
+
+    def test_context_manager_normal_exit(self):
+        session = self.create_session()
+
+        with session as entered:
+            self.assertIs(entered, session)
+            self.assertTrue(session._started)
+
+        self.context.close.assert_called_once_with()
+        self.playwright.stop.assert_called_once_with()
+        self.assertFalse(session._started)
+
+    def test_context_manager_preserves_body_exception(self):
+        session = self.create_session()
+
+        with self.assertRaisesRegex(ValueError, "body error"):
+            with session:
+                self.context.close.side_effect = RuntimeError("close error")
+                raise ValueError("body error")
+
+        self.playwright.stop.assert_called_once_with()
+
+    def test_is_authenticated_true(self):
+        session = self.create_session()
+        session.start()
+
+        checker = Mock(return_value=True)
+
+        result = session.is_authenticated(checker)
+
+        self.assertIs(result, True)
+        checker.assert_called_once_with(self.page)
 
     def test_is_authenticated_false(self):
-        """is_authenticated() で False を返す Checker が指定された場合、False を返す。"""
-        session = BrowserSessionManager(headless=True)
-        with session:
-            authenticated = session.is_authenticated(lambda page: False)
-            assert authenticated is False
+        session = self.create_session()
+        session.start()
 
-    def test_is_authenticated_uninitialized(self):
-        """未初期化のセッションでは RuntimeError が発生する。"""
-        session = BrowserSessionManager()
-        with pytest.raises(RuntimeError, match="セッションが初期化されていません"):
+        checker = Mock(return_value=False)
+
+        result = session.is_authenticated(checker)
+
+        self.assertIs(result, False)
+        checker.assert_called_once_with(self.page)
+
+    def test_is_authenticated_rejects_non_callable(self):
+        session = self.create_session()
+        session.start()
+
+        with self.assertRaises(TypeError):
+            session.is_authenticated("not callable")
+
+    def test_is_authenticated_rejects_non_boolean_result(self):
+        session = self.create_session()
+        session.start()
+
+        with self.assertRaises(TypeError):
+            session.is_authenticated(lambda page: "true")
+
+    def test_is_authenticated_requires_started_session(self):
+        session = self.create_session()
+
+        with self.assertRaises(RuntimeError):
             session.is_authenticated(lambda page: True)
 
-    def test_is_authenticated_invalid_checker(self):
-        """Invalid Checker（Callable ではない）の場合は TypeError が発生する。"""
-        session = BrowserSessionManager(headless=True)
-        with session:
-            with pytest.raises(TypeError, match="Checker は Callable"):
-                session.is_authenticated("not_a_callable")
+    def test_is_authenticated_propagates_checker_exception(self):
+        session = self.create_session()
+        session.start()
 
-    def test_user_data_dir_default(self):
-        """user_data_dir が省略された場合、デフォルトパスを使用する。"""
-        import os
-        # .browser_profile ディレクトリが存在するか確認（存在しない場合はテストスキップ）
-        profile_path = Path(os.path.dirname(os.path.dirname(__file__))).parent.parent / ".browser_profile"
-        if not profile_path.exists():
-            pytest.skip("Default user_data_dir does not exist")
+        original_error = ValueError("checker failed")
 
-        session = BrowserSessionManager()
-        assert session._get_user_data_dir() == str(profile_path)
+        def checker(page):
+            raise original_error
 
-    def test_user_data_dir_custom(self):
-        """カスタム user_data_dir が指定された場合、そのパスを使用する。"""
-        session = BrowserSessionManager(user_data_dir="/tmp/test-browser-profile")
-        assert session._get_user_data_dir() == "/tmp/test-browser-profile"
+        with self.assertRaises(ValueError) as raised:
+            session.is_authenticated(checker)
+
+        self.assertIs(raised.exception, original_error)
+
+
+if __name__ == "__main__":
+    unittest.main()
